@@ -1,0 +1,35 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <circle cx="120" cy="120" r="108" fill="#101C2C"/>
+  <circle cx="120" cy="120" r="96" fill="#19364A"
+          stroke="#FFD166" stroke-width="5"/>
+
+  <g transform="translate(120 120)">
+    <path d="M0 0 L0 -88 A88 88 0 0 1 76.2 -44 Z"
+          fill="#FF8A36"/>
+    <path d="M0 0 L76.2 -44 A88 88 0 0 1 76.2 44 Z"
+          fill="#36D6C3"/>
+    <path d="M0 0 L76.2 44 A88 88 0 0 1 0 88 Z"
+          fill="#F45B69"/>
+    <path d="M0 0 L0 88 A88 88 0 0 1 -76.2 44 Z"
+          fill="#FFD166"/>
+    <path d="M0 0 L-76.2 44 A88 88 0 0 1 -76.2 -44 Z"
+          fill="#36D6C3"/>
+    <path d="M0 0 L-76.2 -44 A88 88 0 0 1 0 -88 Z"
+          fill="#FF8A36"/>
+
+    <circle r="48" fill="#101C2C" stroke="#F5EBD7" stroke-width="4"/>
+    <text x="0" y="18" text-anchor="middle"
+          font-family="Arial,sans-serif" font-size="54"
+          font-weight="900" fill="#F5EBD7">R</text>
+    <circle r="8" fill="#FFD166"/>
+  </g>
+
+  <path d="M120 5 L108 29 L132 29 Z" fill="#F5EBD7"/>
+</svg>
