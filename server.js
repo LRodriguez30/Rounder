@@ -13,6 +13,127 @@ const DICE_TIMEOUT_MS = 12000;   // tiempo máximo para tirar el dado
 const DICE_PAUSE_MS = 3000;      // pausa para ver un empate
 const DICE_REVEAL_MS = 4200;     // pausa para ver el orden final
 const POWER_REVEAL_MS = 5600;    // tragaperras de poderes
+const INTRO_MS = 3600;           // animación «Es el turno de…» (nadie juega)
+const TURN_GRACE_MS = 500;       // pausa antes de anunciar el siguiente turno
+const TURN_INTRO_MS = 1700;      // anuncio del turno en cada cambio
+
+// Tiempos de animación (el cliente usa los mismos valores).
+const STEP_BASE = 650;   // por carta jugada
+const STEP_PER = 230;    // por casilla recorrida
+const MOVE_PER = 200;
+const MOVE_CAP = 2400;
+const CHAIN_MS = { capture: 1300, cell: 1900, used: 700, retreat: 1200 };
+
+const movementMs = steps =>
+  (steps || []).reduce(
+    (t, st) => t + STEP_BASE + STEP_PER * Math.abs(st.amount),
+    0
+  );
+
+const movesMs = moves =>
+  moves?.length
+    ? Math.min(
+        MOVE_CAP,
+        MOVE_PER * Math.max(...moves.map(m => Math.abs(m.to - m.from)))
+      ) + 300
+    : 0;
+
+const rouletteMs = n => n * 3800 + (n - 1) * 1100 + 2900;
+
+// Tiempo que dura la animación de una acción (la partida espera).
+function actionDelay(a) {
+  let ms = TURN_GRACE_MS;
+  if (!a) return ms;
+
+  ms += a.moveMs || 0;
+  (a.chain || []).forEach(ev => { ms += ev.ms || 0; });
+
+  if (a.roulette) ms += rouletteMs(a.roulette.spins.length) + 1500;
+
+  if (a.skipped?.length) ms += a.skipped.length * 1000 + 1000;
+
+  if (a.type === 'draw' || a.type === 'rare' || a.selfDraw || a.victimLoses) {
+    ms += 900;
+  }
+
+  if (a.announcementSub) ms += 1400;
+
+  return ms;
+}
+
+// ------------------------------------------
+// PARTIDA PERSONALIZADA
+// ------------------------------------------
+// Frecuencia de cada carta especial: 0 = prohibida, 0.5 = rara,
+// 1 = normal, 2 = frecuente, 3 = muy frecuente.
+const LEVELS = [0, 0.5, 1, 2, 3];
+const SPECIAL_KEYS = ['S', 'R', 'M2', 'M4', 'M6', 'W', 'P2', 'P4', 'X', 'F', 'K'];
+
+const DEFAULT_SETTINGS = {
+  scoring: true,
+  size: 36,            // casillas del tablero
+  handLimit: 15,       // máximo de cartas en mano (0 = sin límite)
+  captureMode: 'lap',  // 'lap' = al inicio de la vuelta, 'steps' = retrocede casillas
+  specials: { S: 1, R: 1, M2: 1, M4: 1, M6: 1, W: 1, P2: 1, P4: 0.5, X: 0.5, F: 0.5, K: 1 }
+};
+
+const MIN_SIZE = 18;
+const MAX_SIZE = 72;
+
+const MAX_LAPS = 20;
+
+// Sistema de puntaje (ajustable).
+const SCORE = {
+  progressMax: 40,   // puntos por avance (40 = completar todas las vueltas)
+  combo: 3,          // por cada combo (UNO, desmoche, escalera, racha)
+  card: 1,           // por cada carta jugada
+  special: 2,        // por cada carta especial jugada
+  bonusFirst: 20,    // llegar primero a la meta
+  bonusCategory: 10  // más combos / más cartas / más especiales
+};
+
+function sanitizeSettings(input, current) {
+  const out = {
+    scoring: current.scoring,
+    size: current.size,
+    handLimit: current.handLimit,
+    captureMode: current.captureMode,
+    specials: { ...current.specials }
+  };
+
+  if (input) {
+    const size = Math.floor(Number(input.size));
+
+    if (Number.isFinite(size) && input.size !== undefined) {
+      out.size = Math.max(MIN_SIZE, Math.min(MAX_SIZE, size));
+    }
+
+    if (input.handLimit !== undefined) {
+      const limit = Math.floor(Number(input.handLimit));
+
+      if (Number.isFinite(limit)) {
+        out.handLimit = limit <= 0 ? 0 : Math.max(5, Math.min(30, limit));
+      }
+    }
+
+    if (['lap', 'steps'].includes(input.captureMode)) {
+      out.captureMode = input.captureMode;
+    }
+  }
+
+  if (input && typeof input.scoring === 'boolean') {
+    out.scoring = input.scoring;
+  }
+
+  if (input?.specials && typeof input.specials === 'object') {
+    for (const key of SPECIAL_KEYS) {
+      const value = Number(input.specials[key]);
+      if (LEVELS.includes(value)) out.specials[key] = value;
+    }
+  }
+
+  return out;
+}
 
 const rooms = new Map();
 let nextCardId = 1;
@@ -42,7 +163,10 @@ const POWERS = {
   swap: { name: 'Atajo', description: 'Saltas hasta quien va justo delante (máximo 10 casillas).' },
   fortune: { name: 'Fortuna', description: 'Robas 2 cartas y avanzas 1 casilla.' },
   rewind: { name: 'Retroceso', description: 'Tu rival más adelantado retrocede 6 casillas.' },
-  shift: { name: 'Cambio de evento', description: 'Reemplaza el evento activo por otro.' }
+  shift: { name: 'Cambio de evento', description: 'Reemplaza el evento activo por otro.' },
+  harvest: { name: 'Cosecha', description: 'Robas 2 cartas al inicio de tus próximos 5 turnos.' },
+  turbo: { name: 'Turbo', description: 'Tus próximas 3 jugadas con números avanzan 2 casillas más.' },
+  fortress: { name: 'Fortaleza', description: 'Durante 4 turnos nadie puede capturarte ni hacerte retroceder.' }
 };
 
 // Casillas de evento: afectan a todos los jugadores al caer en ellas.
@@ -86,6 +210,8 @@ const send = (ws, data) => {
 const online = player =>
   !!player && !!player.ws && player.ws.readyState === WebSocket.OPEN;
 
+const isLocked = room => Date.now() < (room.turnLockUntil || 0);
+
 const onlineCount = room => room.players.filter(online).length;
 
 const indexOf = (room, ws) => room.players.findIndex(p => p.ws === ws);
@@ -100,6 +226,10 @@ const shuffle = array => {
 
 const numeric = card => typeof card?.value === 'number';
 
+// Casillas que avanza una carta: números = su valor, K = 3, resto = 2.
+const amountOf = card =>
+  numeric(card) ? card.value : card.value === 'K' ? 3 : 2;
+
 // Cartas raras: +2 y +4. Solo se consiguen en casillas de cofre.
 const isRare = card => /^P\d$/.test(String(card?.value));
 
@@ -109,7 +239,8 @@ function safeEqual(a, b) {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-function makeDeck() {
+function makeDeck(settings = DEFAULT_SETTINGS) {
+  const sp = settings.specials;
   const deck = [];
 
   for (let color = 0; color < 4; color++) {
@@ -117,24 +248,46 @@ function makeDeck() {
       deck.push({ id: nextCardId++, color, value });
       deck.push({ id: nextCardId++, color, value });
     }
+  }
 
-    for (const value of ['S', 'R', 'M2', 'M4', 'M6']) {
-      deck.push({ id: nextCardId++, color, value });
+  // Especiales: 4 copias en total con frecuencia "normal" (una por color).
+  for (const value of ['S', 'R', 'M2', 'M4', 'M6', 'X', 'F', 'K']) {
+    const copies = Math.round(4 * (sp[value] ?? 1));
+
+    for (let k = 0; k < copies; k++) {
+      deck.push({ id: nextCardId++, color: k % 4, value });
     }
   }
 
-  // Ruleta de Rounder: carta negra, comodín con premio o castigo al azar.
-  deck.push({ id: nextCardId++, color: 4, value: 'W' });
-  deck.push({ id: nextCardId++, color: 4, value: 'W' });
+  // Ruleta de Rounder: carta negra (2 copias con frecuencia normal).
+  const wild = Math.round(2 * (sp.W ?? 1));
+
+  for (let k = 0; k < wild; k++) {
+    deck.push({ id: nextCardId++, color: 4, value: 'W' });
+  }
 
   return shuffle(deck);
 }
 
+const handCap = room => {
+  const limit = room?.settings?.handLimit;
+  return limit > 0 ? limit : Infinity;
+};
+
+// Roba hasta el límite de mano. Devuelve cuántas cartas entraron.
 function draw(room, player, amount = 1) {
+  let drawn = 0;
+
   for (let i = 0; i < amount; i++) {
-    if (!room.deck.length) room.deck = makeDeck();
+    if (player.hand.length >= handCap(room)) break;
+
+    if (!room.deck.length) room.deck = makeDeck(room.settings);
+
     player.hand.push(room.deck.pop());
+    drawn++;
   }
+
+  return drawn;
 }
 
 function newPlayer(ws, { name, statue, color, power }) {
@@ -147,6 +300,10 @@ function newPlayer(ws, { name, statue, color, power }) {
     color,
     startPower: null,
     powers: [],
+    stats: { combos: 0, cards: 0, specials: 0 },
+    statuses: {},
+    size: TRACK_SIZE,
+    used: new Set(),
     hand: [],
     progress: 0,
     position: 0,
@@ -199,11 +356,33 @@ function nextOnline(room, fromIndex, steps = 1) {
   return index;
 }
 
+// Estados de varios turnos que se aplican cuando empieza el turno del jugador.
+function onTurnStart(room, idx) {
+  const p = room.players[idx];
+  let drawn = 0;
+
+  if (p.statuses.harvest > 0) {
+    draw(room, p, 2);
+    drawn = 2;
+    p.statuses.harvest--;
+    if (!p.statuses.harvest) delete p.statuses.harvest;
+  }
+
+  if (p.statuses.fortress > 0) {
+    p.statuses.fortress--;
+    if (!p.statuses.fortress) delete p.statuses.fortress;
+  }
+
+  return drawn;
+}
+
 // Deja room.turn en un jugador conectado que no esté bloqueado.
 // Consume los bloqueos pendientes y devuelve los índices omitidos.
 function settleTurn(room) {
   const n = room.players.length;
   const omitted = [];
+  const reasons = {};
+  let startDraws = 0;
   let idx = room.turn;
   let guard = 0;
 
@@ -213,10 +392,11 @@ function settleTurn(room) {
     if (online(p)) {
       if (p.skip) {
         omitted.push(idx);
-        p.skippedMark = p.skip;
+        reasons[idx] = p.skip;
         p.skip = null;
       } else {
         p.skippedMark = null;
+        startDraws = onTurnStart(room, idx);
         break;
       }
     }
@@ -226,6 +406,8 @@ function settleTurn(room) {
 
   room.turn = idx;
   room.drew = false;
+  room.skipReasons = reasons;
+  room.turnStart = startDraws ? { index: idx, count: startDraws } : null;
   return omitted;
 }
 
@@ -236,6 +418,7 @@ function advanceTurn(room, fromIndex) {
 }
 
 function advance(player, amount, target) {
+  const size = player.size || TRACK_SIZE;
   const before = player.progress;
 
   player.progress = Math.max(
@@ -243,15 +426,26 @@ function advance(player, amount, target) {
     Math.min(target, player.progress + amount)
   );
 
-  player.position = player.progress % TRACK_SIZE;
+  player.position = player.progress % size;
 
-  return {
-    from: before,
-    to: player.progress,
-    laps:
-      Math.floor(player.progress / TRACK_SIZE) -
-      Math.floor(before / TRACK_SIZE)
-  };
+  const laps = Math.floor(player.progress / size) - Math.floor(before / size);
+
+  // Al completar una vuelta se reinician las casillas usadas.
+  if (laps > 0) player.used = new Set();
+
+  return { from: before, to: player.progress, laps };
+}
+
+// Un retroceso nunca pasa del inicio de la vuelta actual.
+function retreat(player, amount) {
+  const size = player.size || TRACK_SIZE;
+  const before = player.progress;
+  const lapStart = Math.floor(before / size) * size;
+
+  player.progress = Math.max(lapStart, before - amount);
+  player.position = player.progress % size;
+
+  return { from: before, to: player.progress };
 }
 
 // ------------------------------------------
@@ -266,7 +460,7 @@ function getRemainingLaps(room) {
 
   return Math.max(
     1,
-    Math.ceil((room.target - maxProgress) / TRACK_SIZE)
+    Math.ceil((room.target - maxProgress) / (room.size || TRACK_SIZE))
   );
 }
 
@@ -293,7 +487,7 @@ function clearEvent(room) {
 }
 
 // Crea un evento nuevo. Solo se llama cuando no hay uno activo.
-function createEvent(room, forcedId = null) {
+function createEvent(room, forcedId = null, long = false) {
   const pool = EVENTS.filter(e => e.id !== room.lastEventId);
   const list = pool.length ? pool : EVENTS;
 
@@ -307,11 +501,15 @@ function createEvent(room, forcedId = null) {
     room.event.color = Math.floor(Math.random() * COLORS.length);
     room.event.colorName = COLOR_NAMES[room.event.color];
 
-    room.eventTurns = getColorBanDuration(room);
+    room.eventTurns = getColorBanDuration(room) * (long ? 2 : 1);
     room.event.turns = room.eventTurns;
   } else {
-    room.eventTurns = Math.max(2, onlineCount(room));
+    room.eventTurns = long
+      ? Math.max(4, onlineCount(room) * 2)
+      : Math.max(2, onlineCount(room));
   }
+
+  room.event.long = long;
 
   if (room.event.kind === 'reverse') {
     room.direction *= -1;
@@ -340,6 +538,12 @@ function finishTurn(room, currentIndex) {
 
   if (room.lastAction) {
     room.lastAction.skipped = omitted;
+    room.lastAction.skipReasons = room.skipReasons;
+    room.lastAction.startDraw = room.turnStart || null;
+
+    // El siguiente turno empieza cuando terminan todas las animaciones.
+    room.turnLockUntil =
+      Date.now() + actionDelay(room.lastAction) + TURN_INTRO_MS;
   }
 }
 
@@ -354,12 +558,21 @@ function captureAt(room, attackerIndex, destination) {
     return none;
   }
 
+  const attacker = room.players[attackerIndex];
+
   for (let i = 0; i < room.players.length; i++) {
     if (i === attackerIndex || !online(room.players[i])) continue;
 
     const rival = room.players[i];
 
     if (rival.progress > 0 && rival.position === destination) {
+      if (rival.statuses?.fortress > 0) {
+        return {
+          message: `${rival.name} está protegido por su Fortaleza.`,
+          hit: false
+        };
+      }
+
       if (rival.shield) {
         rival.shield = false;
         return {
@@ -368,20 +581,98 @@ function captureAt(room, attackerIndex, destination) {
         };
       }
 
-      const retreat = room.event?.kind === 'rough' ? 9 : 6;
-      const before = rival.progress;
-
-      rival.progress = Math.max(0, rival.progress - retreat);
-      rival.position = rival.progress % TRACK_SIZE;
+      const mode = room.settings.captureMode;
+      const move =
+        mode === 'lap'
+          ? retreat(rival, Infinity)
+          : retreat(rival, room.event?.kind === 'rough' ? 9 : 6);
 
       return {
-        message: `${rival.name} fue capturado y retrocedió ${before - rival.progress} casillas.`,
-        hit: true
+        message:
+          mode === 'lap'
+            ? `${attacker.name} capturó a ${rival.name}: vuelve al inicio de la vuelta.`
+            : `${attacker.name} capturó a ${rival.name}: retrocede ${move.from - move.to} casillas.`,
+        hit: true,
+        victim: i,
+        from: move.from,
+        to: move.to
       };
     }
   }
 
   return none;
+}
+
+// ------------------------------------------
+// PUNTAJE Y FIN DE PARTIDA
+// ------------------------------------------
+
+function computeResults(room, finisherIndex) {
+  const scoring = room.settings.scoring;
+  const players = room.players;
+
+  const best = key =>
+    Math.max(0, ...players.map(p => p.stats[key]));
+
+  const rows = players.map((p, i) => {
+    const base = {
+      progress: scoring
+        ? Math.round(
+            Math.min(p.progress, room.target) / room.target * SCORE.progressMax
+          )
+        : 0,
+      combos: scoring ? p.stats.combos * SCORE.combo : 0,
+      cards: scoring ? p.stats.cards * SCORE.card : 0,
+      specials: scoring ? p.stats.specials * SCORE.special : 0
+    };
+
+    const bonus = { first: 0, combos: 0, cards: 0, specials: 0 };
+
+    if (scoring) {
+      if (i === finisherIndex) bonus.first = SCORE.bonusFirst;
+
+      ['combos', 'cards', 'specials'].forEach(key => {
+        if (p.stats[key] > 0 && p.stats[key] === best(key)) {
+          bonus[key] = SCORE.bonusCategory;
+        }
+      });
+    }
+
+    const total = scoring
+      ? Object.values(base).reduce((a, b) => a + b, 0) +
+        Object.values(bonus).reduce((a, b) => a + b, 0)
+      : p.progress;
+
+    return {
+      id: p.id,
+      name: p.name,
+      statue: p.statue,
+      color: p.color,
+      progress: p.progress,
+      stats: { ...p.stats },
+      base,
+      bonus,
+      total,
+      finisher: i === finisherIndex
+    };
+  });
+
+  return rows.sort(
+    (a, b) => b.total - a.total || b.progress - a.progress
+  );
+}
+
+// finisherIndex = quien llegó primero a la meta (-1 si nadie).
+function endGame(room, finisherIndex) {
+  room.phase = 'end';
+  room.results = computeResults(room, finisherIndex);
+
+  const top = room.results[0];
+
+  room.winner = Math.max(
+    0,
+    room.players.findIndex(p => p.id === top.id)
+  );
 }
 
 // ------------------------------------------
@@ -435,11 +726,18 @@ function sanitizeAction(action, index) {
     action.rewards?.length ||
     (action.effects || []).some(e => String(e).startsWith('PODER:'));
 
-  if (!hasPrivate) return action;
+  const chainPrivate = (action.chain || []).some(
+    ev => ev.reward?.length && ev.player !== index
+  );
+
+  if (!hasPrivate && !chainPrivate) return action;
 
   return {
     ...action,
     rewards: [],
+    chain: (action.chain || []).map(ev =>
+      ev.reward?.length && ev.player !== index ? { ...ev, reward: [] } : ev
+    ),
     effects: (action.effects || []).filter(
       e => !String(e).startsWith('PODER:')
     )
@@ -470,6 +768,12 @@ function publicState(room, index) {
     lastAction: sanitizeAction(room.lastAction, index),
     notice: room.notice,
     cells: room.cells || [],
+    size: room.phase === 'lobby' ? room.settings.size : room.size,
+    handLimit: room.settings.handLimit,
+    usedCells: [...(me.used || [])],
+    settings: room.settings,
+    results: room.results || null,
+    lockMs: Math.max(0, (room.turnLockUntil || 0) - Date.now()),
     dice: publicDice(room),
     rules: PENDING,
 
@@ -478,7 +782,7 @@ function publicState(room, index) {
       name: player.name,
       progress: player.progress,
       position: player.position,
-      lap: Math.floor(player.progress / TRACK_SIZE),
+      lap: Math.floor(player.progress / (room.size || TRACK_SIZE)),
       cards: player.hand.length,
       online: online(player),
       host: player.id === room.hostId,
@@ -486,6 +790,7 @@ function publicState(room, index) {
       // Cada jugador solo ve sus propios poderes.
       powers: i === index ? player.powers : [],
       powerCount: player.powers.length,
+      statuses: player.statuses,
       shield: player.shield,
       statue: player.statue,
       color: player.color
@@ -575,7 +880,9 @@ function startGame(room) {
   room.top = null;
   room.drew = false;
   room.actionSeq = 0;
-  room.cells = generateCells();
+  room.size = room.settings.size;
+  room.target = room.laps * room.size;
+  room.cells = generateCells(room.settings);
 
   room.players.forEach(player => {
     player.hand = [];
@@ -585,8 +892,13 @@ function startGame(room) {
     player.shield = false;
     player.skip = null;
     player.skippedMark = null;
+    player.stats = { combos: 0, cards: 0, specials: 0 };
+    player.statuses = {};
+    player.size = room.size;
+    player.used = new Set();
   });
 
+  room.results = null;
   room.phase = 'dice';
 
   room.dice = {
@@ -761,7 +1073,7 @@ function beginPlay(room) {
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
   });
 
-  room.deck = makeDeck();
+  room.deck = makeDeck(room.settings);
 
   room.players.forEach(player => draw(room, player, 6));
 
@@ -777,6 +1089,9 @@ function beginPlay(room) {
   room.phase = 'play';
   room.turn = 0;
   settleTurn(room);
+
+  // Mientras suena la animación de inicio nadie puede jugar.
+  room.turnLockUntil = Date.now() + INTRO_MS;
 }
 
 // ------------------------------------------
@@ -950,17 +1265,27 @@ const CELL_TYPES = Object.keys(CELL_INFO);
 const CELL_LAYOUT = [...CELL_TYPES, 'cache'];
 
 // Reparte las casillas de evento al azar (nunca en salida, meta ni seguras).
-function generateCells() {
-  const cells = Array(TRACK_SIZE).fill(null);
+function generateCells(settings = DEFAULT_SETTINGS) {
+  const size = settings.size || TRACK_SIZE;
+  const cells = Array(size).fill(null);
 
   const spots = shuffle(
-    Array.from({ length: TRACK_SIZE }, (_, i) => i)
-      .filter(i => i !== 0 && i !== TRACK_SIZE - 1 && i % 6 !== 0)
+    Array.from({ length: size }, (_, i) => i)
+      .filter(i => i !== 0 && i !== size - 1 && i % 6 !== 0)
   );
 
-  CELL_LAYOUT.forEach((type, i) => {
-    cells[spots[i]] = type;
-  });
+  // Sin cartas raras permitidas, no hay cofres.
+  const specials = settings.specials || DEFAULT_SETTINGS.specials;
+
+  const layout = CELL_LAYOUT.filter(
+    t => t !== 'cache' || specials.P2 + specials.P4 > 0
+  );
+
+  const count = Math.min(spots.length, Math.max(8, Math.round(size * 0.28)));
+
+  for (let i = 0; i < count; i++) {
+    cells[spots[i]] = layout[i % layout.length];
+  }
 
   return cells;
 }
@@ -1016,20 +1341,27 @@ function leaderIndex(room, excluding = -1) {
 
 // Hace retroceder a un jugador respetando su escudo.
 function pushBack(room, victim, amount) {
-  if (victim.shield) {
-    victim.shield = false;
-    return `${victim.name} frenó el golpe con su escudo.`;
+  if (victim.statuses?.fortress > 0) {
+    return { text: `${victim.name} está protegido por su Fortaleza.`, move: null };
   }
 
-  victim.progress = Math.max(0, victim.progress - amount);
-  victim.position = victim.progress % TRACK_SIZE;
+  if (victim.shield) {
+    victim.shield = false;
+    return { text: `${victim.name} frenó el golpe con su escudo.`, move: null };
+  }
 
-  return `${victim.name} retrocede ${amount} casillas.`;
+  const index = room.players.indexOf(victim);
+  const m = retreat(victim, amount);
+
+  return {
+    text: `${victim.name} retrocede ${m.from - m.to} casillas.`,
+    move: m.to !== m.from ? { player: index, from: m.from, to: m.to } : null
+  };
 }
 
-function changeEvent(room, forcedId = null) {
+function changeEvent(room, forcedId = null, long = false) {
   clearEvent(room);
-  createEvent(room, forcedId);
+  createEvent(room, forcedId, long);
 }
 
 // La ruleta tiene una casilla por evento y una casilla negra
@@ -1074,7 +1406,8 @@ function spinWheel(room) {
 
   const chosen = options[last];
 
-  changeEvent(room, chosen.id);
+  // Lo que sale de la ruleta dura el doble que un evento normal.
+  changeEvent(room, chosen.id, true);
 
   return { options, spins, eventId: chosen.id, name: chosen.name };
 }
@@ -1085,11 +1418,17 @@ function triggerCell(room, index, type) {
   const active = room.players.filter(online);
   const info = CELL_INFO[type];
   const lines = [];
+  const moves = [];
+  const idxOf = p => room.players.indexOf(p);
   let roulette = null;
   let drawn = 0;
 
   if (type === 'storm') {
-    active.forEach(p => lines.push(pushBack(room, p, 3)));
+    active.forEach(p => {
+      const r = pushBack(room, p, 3);
+      lines.push(r.text);
+      if (r.move) moves.push(r.move);
+    });
   } else if (type === 'gift') {
     active.forEach(p => draw(room, p, 1));
     lines.push('Todos roban una carta.');
@@ -1108,19 +1447,29 @@ function triggerCell(room, index, type) {
       active
         .filter(p => p.progress === min)
         .forEach(p => {
-          advance(p, 4, room.target);
+          const m = advance(p, 4, room.target);
+          moves.push({ player: idxOf(p), from: m.from, to: m.to });
           lines.push(`${p.name} avanza 4 casillas.`);
         });
     } else {
       lines.push('Todos van parejos: el imán no hace nada.');
     }
   } else if (type === 'whirl') {
+    // Rotan las posiciones dentro de la vuelta; nadie pierde ni gana vueltas.
     if (active.length > 1) {
-      const values = active.map(p => p.progress);
+      const positions = active.map(p => p.progress % p.size);
+      const laps = active.map(p => Math.floor(p.progress / p.size));
 
       active.forEach((p, i) => {
-        p.progress = values[(i + active.length - 1) % active.length];
-        p.position = p.progress % TRACK_SIZE;
+        const from = p.progress;
+        const pos = positions[(i + active.length - 1) % active.length];
+
+        p.progress = laps[i] * p.size + pos;
+        p.position = pos;
+
+        if (p.progress !== from) {
+          moves.push({ player: idxOf(p), from, to: p.progress });
+        }
       });
 
       lines.push('Las posiciones rotaron entre los jugadores.');
@@ -1141,9 +1490,14 @@ function triggerCell(room, index, type) {
         : 'Los demás roban una carta.'
     );
   } else if (type === 'cache') {
-    drawRare(player, 2);
-    drawn = 2;
-    lines.push(`${player.name} saca 2 cartas raras.`);
+    drawn = drawRare(room, player, 2);
+    lines.push(
+      drawn
+        ? `${player.name} saca ${drawn} cartas raras.`
+        : player.hand.length >= handCap(room)
+          ? `${player.name} tiene la mano llena.`
+          : 'No hay cartas raras disponibles.'
+    );
   } else if (type === 'roulette') {
     roulette = spinWheel(room);
     lines.push(`Evento: ${roulette.name}.`);
@@ -1158,19 +1512,158 @@ function triggerCell(room, index, type) {
       lines,
       drawn
     },
+    moves,
     roulette
   };
 }
 
+// Al terminar un movimiento: capturas y casillas de evento. Las casillas
+// donde ya caíste esta vuelta no vuelven a activarse para ti.
+const MAX_CHAIN = 8;
+
+function finishEvent(ev) {
+  ev.ms =
+    (CHAIN_MS[ev.kind] || 0) +
+    movesMs(ev.moves) +
+    (ev.roulette ? rouletteMs(ev.roulette.spins.length) : 0);
+
+  return ev;
+}
+
+function processLanding(room, index, chain, depth = 0) {
+  if (chain.length >= MAX_CHAIN || depth > 2) return;
+
+  const player = room.players[index];
+
+  if (!player || player.progress <= 0 || player.progress >= room.target) {
+    return;
+  }
+
+  const pos = player.position;
+
+  const cap = captureAt(room, index, pos);
+
+  if (cap.message) {
+    const gain = cap.hit ? grantPower(player) : null;
+
+    chain.push(
+      finishEvent({
+        kind: 'capture',
+        player: index,
+        victim: cap.victim ?? null,
+        hit: cap.hit,
+        message: cap.message,
+        moves: cap.hit
+          ? [{ player: cap.victim, from: cap.from, to: cap.to }]
+          : [],
+        reward: gain ? [gain] : []
+      })
+    );
+
+    if (cap.hit) processLanding(room, cap.victim, chain, depth + 1);
+  }
+
+  const type = room.cells?.[pos];
+
+  if (!type || chain.length >= MAX_CHAIN) return;
+
+  if (player.used.has(pos)) {
+    chain.push(
+      finishEvent({
+        kind: 'used',
+        player: index,
+        cell: pos,
+        type,
+        name: CELL_INFO[type].name
+      })
+    );
+
+    return;
+  }
+
+  player.used.add(pos);
+
+  const res = triggerCell(room, index, type);
+
+  chain.push(
+    finishEvent({
+      kind: 'cell',
+      player: index,
+      ...res.cellEvent,
+      moves: res.moves,
+      roulette: res.roulette
+        ? {
+            options: res.roulette.options,
+            spins: res.roulette.spins,
+            eventId: res.roulette.eventId
+          }
+        : null
+    })
+  );
+
+  res.moves.forEach(m => processLanding(room, m.player, chain, depth + 1));
+}
+
+// Pasos de movimiento, uno por carta jugada.
+function buildSteps(cards, amounts, moved) {
+  const steps = [];
+  let current = moved.from;
+  let remaining = moved.to - moved.from;
+
+  cards.forEach((card, i) => {
+    const take = Math.max(0, Math.min(amounts[i], remaining));
+
+    steps.push({
+      card: { id: card.id, color: card.color, value: card.value },
+      amount: take,
+      from: current,
+      to: current + take
+    });
+
+    current += take;
+    remaining -= take;
+  });
+
+  if (remaining > 0) {
+    steps.push({
+      label: 'bonus',
+      amount: remaining,
+      from: current,
+      to: current + remaining
+    });
+  }
+
+  return steps;
+}
+
 // Saca cartas raras: 70 % de +2 y 30 % de +4.
-function drawRare(player, amount) {
+function drawRare(room, player, amount = 1) {
+  const specials = room.settings?.specials || DEFAULT_SETTINGS.specials;
+
+  const w2 = Math.max(0, Number(specials.P2) || 0);
+  const w4 = Math.max(0, Number(specials.P4) || 0);
+  const total = w2 + w4;
+
+  if (total <= 0) return 0;
+
+  let drawn = 0;
+
   for (let i = 0; i < amount; i++) {
+    if (player.hand.length >= handCap(room)) break;
+
+    const pick =
+      Math.random() * total < w2 ? 'P2' : 'P4';
+
     player.hand.push({
       id: nextCardId++,
       color: 4,
-      value: crypto.randomInt(0, 10) < 7 ? 'P2' : 'P4'
+      value: pick
     });
+
+    drawn++;
   }
+
+  return drawn;
 }
 
 // +2 / +4: quien la juega recibe esas cartas. No cambia la carta de la mesa.
@@ -1179,6 +1672,8 @@ function playRare(room, index, card) {
   const amount = Number(String(card.value).slice(1));
 
   player.hand = player.hand.filter(c => c.id !== card.id);
+  player.stats.cards++;
+  player.stats.specials++;
   draw(room, player, amount);
 
   room.actionSeq = (room.actionSeq || 0) + 1;
@@ -1206,6 +1701,9 @@ function playWild(room, index, card) {
   const player = room.players[index];
 
   player.hand = player.hand.filter(c => c.id !== card.id);
+
+  player.stats.cards++;
+  player.stats.specials++;
 
   const wheel = spinWheel(room);
 
@@ -1242,6 +1740,7 @@ function playCards(room, index, ids) {
   const player = room.players[index];
 
   if (room.phase !== 'play' || room.turn !== index) return;
+  if (isLocked(room)) return fail(player.ws, 'La partida está por empezar.');
 
   if (
     !Array.isArray(ids) ||
@@ -1268,6 +1767,13 @@ function playCards(room, index, ids) {
 
   const playType = combo.type;
   const variant = combo.variant || null;
+
+  player.stats.cards += cards.length;
+  player.stats.specials += cards.filter(c => !numeric(c)).length;
+
+  if (['uno', 'desmoche', 'ladder', 'streak'].includes(playType)) {
+    player.stats.combos++;
+  }
   const playable = combo.playable;
   const previousTop = room.top;
 
@@ -1280,10 +1786,8 @@ function playCards(room, index, ids) {
   player.hand = player.hand.filter(card => !ids.includes(card.id));
   room.top = playable;
 
-  let movement = cards.reduce(
-    (sum, card) => sum + (numeric(card) ? card.value : 2),
-    0
-  );
+  const baseAmounts = cards.map(amountOf);
+  let movement = baseAmounts.reduce((a, b) => a + b, 0);
 
   if (cards.some(numeric)) {
     if (room.event?.kind === 'bonus') movement += 1;
@@ -1291,12 +1795,24 @@ function playCards(room, index, ids) {
     if (room.event?.kind === 'headwind') movement = Math.max(1, movement - 1);
   }
 
+  if (player.statuses.turbo > 0 && cards.some(numeric)) {
+    movement += 2;
+    player.statuses.turbo--;
+    if (!player.statuses.turbo) delete player.statuses.turbo;
+  }
+
+  // Freno: tu próxima jugada con números avanza 2 casillas menos.
+  if (player.statuses.slow > 0 && cards.some(numeric)) {
+    movement = Math.max(1, movement - 2);
+    delete player.statuses.slow;
+  }
+
   const reward = rewardFor(playType, variant, cards.length);
 
   movement += reward.move;
 
   const moved = advance(player, movement, room.target);
-  const capture = captureAt(room, index, player.position);
+  const steps = buildSteps(cards, baseAmounts, moved);
   const effects = [];
 
   const typeEffects = {
@@ -1323,12 +1839,6 @@ function playCards(room, index, ids) {
     if (id) gained.push(id);
   }
 
-  if (capture.hit) {
-    effects.push('CAPTURA');
-    const id = grantPower(player);
-    if (id) gained.push(id);
-  }
-
   gained.forEach(id =>
     effects.push(`PODER: ${POWERS[id].name.toUpperCase()}`)
   );
@@ -1337,6 +1847,8 @@ function playCards(room, index, ids) {
   let victim = null;
   let reversed = false;
   let lostByVictim = 0;
+  let selfDraw = 0;
+  let swapped = false;
 
   if (playable.value === 'S') {
     victim = nextOnline(room, index, 1);
@@ -1382,28 +1894,78 @@ function playCards(room, index, ids) {
     effects.push(`-${loss[1]} CARTAS`);
   }
 
+  // Trueque: intercambias una carta al azar con el siguiente jugador.
+  if (playable.value === 'X') {
+    victim = nextOnline(room, index, 1);
+
+    if (victim !== index) {
+      const other = room.players[victim];
+
+      if (player.hand.length && other.hand.length) {
+        const mine = player.hand.splice(
+          crypto.randomInt(0, player.hand.length), 1
+        )[0];
+
+        const theirs = other.hand.splice(
+          crypto.randomInt(0, other.hand.length), 1
+        )[0];
+
+        player.hand.push(theirs);
+        other.hand.push(mine);
+        swapped = true;
+      }
+    }
+
+    effects.push('TRUEQUE');
+  }
+
+  // Freno: la próxima jugada con números del siguiente avanza 2 menos.
+  if (playable.value === 'F') {
+    victim = nextOnline(room, index, 1);
+
+    if (victim !== index) {
+      room.players[victim].statuses.slow = 1;
+    }
+
+    effects.push('FRENO');
+  }
+
+  // Ahorro: robas una carta (avanza 3).
+  if (playable.value === 'K') {
+    selfDraw = draw(room, player, 1);
+    effects.push('AHORRO');
+  }
+
   if (room.event?.kind === 'draw') {
     draw(room, player, cards.length);
     effects.push(`EVENTO +${cards.length}`);
   }
 
-  // Casilla de evento: efecto global al caer en ella.
-  let cell = null;
+  // Capturas y casillas de evento: ocurren cuando termina el movimiento.
+  const chain = [];
 
-  if (player.progress < room.target) {
-    const type = room.cells?.[player.position];
+  processLanding(room, index, chain);
 
-    if (type) {
-      cell = triggerCell(room, index, type);
-      effects.push(`CASILLA: ${CELL_INFO[type].name.toUpperCase()}`);
+  chain.forEach(ev => {
+    if (ev.kind === 'capture' && ev.hit) effects.push('CAPTURA');
+    if (ev.kind === 'cell') effects.push(`CASILLA: ${ev.name.toUpperCase()}`);
+
+    if (ev.reward?.length && ev.player === index) {
+      ev.reward.forEach(id => {
+        gained.push(id);
+        effects.push(`PODER: ${POWERS[id].name.toUpperCase()}`);
+      });
     }
-  }
+  });
 
   let announcement = comboAnnouncement(playType, player);
 
   if (playable.value === 'R') announcement = '¡Reversa!';
   else if (playable.value === 'S') announcement = '¡Salto!';
   else if (loss) announcement = `¡Menos ${loss[1]} cartas!`;
+  else if (playable.value === 'X') announcement = '¡Trueque!';
+  else if (playable.value === 'F') announcement = '¡Freno!';
+  else if (playable.value === 'K') announcement = '¡Ahorro!';
 
   if (exactDouble) effects.push('DOBLE TURNO');
 
@@ -1424,20 +1986,17 @@ function playCards(room, index, ids) {
     to: player.progress,
     movement,
     effects,
-    message: capture.message,
+    message: null,
     announcement,
     announcementSub: variant ? VARIANT_LABELS[variant] : null,
     variant,
     rewards: gained,
     bonusMove: reward.move,
-    cellEvent: cell ? cell.cellEvent : null,
-    roulette: cell && cell.roulette
-      ? {
-          options: cell.roulette.options,
-          spins: cell.roulette.spins,
-          eventId: cell.roulette.eventId
-        }
-      : null,
+    steps,
+    moveMs: movementMs(steps),
+    chain,
+    selfDraw,
+    swapped,
     type: playType,
     victim,
     victimLoses: lostByVictim,
@@ -1451,8 +2010,7 @@ function playCards(room, index, ids) {
       : room.players.findIndex(p => p.progress >= room.target);
 
   if (winnerIndex >= 0) {
-    room.phase = 'end';
-    room.winner = winnerIndex;
+    endGame(room, winnerIndex);
     return;
   }
 
@@ -1471,6 +2029,7 @@ function drawOrPass(room, index) {
   const player = room.players[index];
 
   if (room.phase !== 'play' || room.turn !== index) return;
+  if (isLocked(room)) return fail(player.ws, 'La partida está por empezar.');
 
   room.actionSeq = (room.actionSeq || 0) + 1;
 
@@ -1489,22 +2048,21 @@ function drawOrPass(room, index) {
     return;
   }
 
-  draw(room, player, 1);
-
-  const drawn = player.hand[player.hand.length - 1];
+  const got = draw(room, player, 1);
+  const drawn = got ? player.hand[player.hand.length - 1] : null;
 
   room.lastAction = {
     seq: room.actionSeq,
     player: index,
     name: player.name,
     type: 'draw',
-    drawn: 1,
-    effects: ['ROBA 1'],
+    drawn: got,
+    effects: got ? ['ROBA 1'] : ['MANO LLENA'],
     message: null,
     skipped: []
   };
 
-  if (fits(drawn, room.top, room)) {
+  if (drawn && fits(drawn, room.top, room)) {
     room.drew = true;
   } else {
     finishTurn(room, index);
@@ -1522,6 +2080,10 @@ function usePower(room, index, powerId) {
     return fail(player.ws, 'No es tu turno.');
   }
 
+  if (isLocked(room)) {
+    return fail(player.ws, 'La partida está por empezar.');
+  }
+
   if (room.event?.kind === 'blackout') {
     return fail(player.ws, 'Los poderes están desactivados por el evento Apagón.');
   }
@@ -1536,9 +2098,16 @@ function usePower(room, index, powerId) {
   }
 
   let message = '';
+  const steps = [];
+  const chain = [];
+
+  const moveStep = (label, amount) => {
+    const m = advance(player, amount, room.target);
+    steps.push({ label, amount: m.to - m.from, from: m.from, to: m.to });
+  };
 
   if (id === 'sprint') {
-    advance(player, 3, room.target);
+    moveStep('Impulso', 3);
     message = 'Impulso: avanzaste 3 casillas.';
   } else if (id === 'shield') {
     player.shield = true;
@@ -1554,12 +2123,12 @@ function usePower(room, index, powerId) {
 
     const gain = Math.min(10, ahead.progress - player.progress);
 
-    advance(player, gain, room.target);
+    moveStep('Atajo', gain);
 
     message = `Atajo: avanzas ${gain} casillas hacia ${ahead.name}.`;
   } else if (id === 'fortune') {
     draw(room, player, 2);
-    advance(player, 1, room.target);
+    moveStep('Fortuna', 1);
     message = 'Fortuna: robaste 2 cartas y avanzaste 1 casilla.';
   } else if (id === 'rewind') {
     const leader = leaderIndex(room, index);
@@ -1568,13 +2137,38 @@ function usePower(room, index, powerId) {
       return fail(player.ws, 'No hay otro jugador disponible.');
     }
 
-    message = pushBack(room, room.players[leader], 6);
+    const result = pushBack(room, room.players[leader], 6);
+
+    message = result.text;
+
+    chain.push(
+      finishEvent({
+        kind: 'retreat',
+        player: index,
+        victim: leader,
+        message: result.text,
+        moves: result.move ? [result.move] : []
+      })
+    );
+
+    processLanding(room, leader, chain, 1);
+  } else if (id === 'harvest') {
+    player.statuses.harvest = 5;
+    message = 'Cosecha: robarás 2 cartas al inicio de tus próximos 5 turnos.';
+  } else if (id === 'turbo') {
+    player.statuses.turbo = 3;
+    message = 'Turbo: tus próximas 3 jugadas con números avanzan 2 más.';
+  } else if (id === 'fortress') {
+    player.statuses.fortress = 4;
+    message = 'Fortaleza: 4 turnos sin capturas ni retrocesos.';
   } else if (id === 'shift') {
     changeEvent(room);
     message = `Nuevo evento: ${room.event.name}.`;
   }
 
   player.powers.splice(player.powers.indexOf(id), 1);
+
+  if (steps.length) processLanding(room, index, chain);
 
   room.actionSeq = (room.actionSeq || 0) + 1;
 
@@ -1585,12 +2179,14 @@ function usePower(room, index, powerId) {
     type: 'power',
     effects: [POWERS[id].name.toUpperCase()],
     message,
+    steps,
+    moveMs: movementMs(steps),
+    chain,
     skipped: []
   };
 
   if (player.progress >= room.target) {
-    room.phase = 'end';
-    room.winner = index;
+    endGame(room, index);
     return;
   }
 
@@ -1717,8 +2313,7 @@ function removePlayer(room, id) {
 
   if (room.phase === 'play') {
     if (room.players.length < 2) {
-      room.phase = 'end';
-      room.winner = 0;
+      endGame(room, -1);
     } else if (wasTurn) {
       const ni = nextId
         ? room.players.findIndex(p => p.id === nextId)
@@ -1934,7 +2529,7 @@ wss.on('connection', ws => {
       if (ws.room) return fail(ws, 'Ya estás en una sala.');
 
       const code = roomCode();
-      const laps = Math.max(1, Math.min(4, Number(msg.laps) || 2));
+      const laps = Math.max(1, Math.min(MAX_LAPS, Number(msg.laps) || 2));
       const player = newPlayer(ws, profileFrom(msg));
 
       const room = {
@@ -1946,7 +2541,7 @@ wss.on('connection', ws => {
         deck: [],
         top: null,
         laps,
-        target: laps * TRACK_SIZE,
+        target: laps * DEFAULT_SETTINGS.size,
         turn: 0,
         drew: false,
         turnCount: 0,
@@ -1959,7 +2554,10 @@ wss.on('connection', ws => {
         notice: null,
         noticeSeq: 0,
         dice: null,
-        cells: []
+        cells: [],
+        results: null,
+        turnLockUntil: 0,
+        settings: structuredClone(DEFAULT_SETTINGS)
       };
 
       rooms.set(code, room);
@@ -2012,8 +2610,11 @@ wss.on('connection', ws => {
 
       startGame(room);
     } else if (msg.type === 'setLaps' && isHost && room.phase === 'lobby') {
-      room.laps = Math.max(1, Math.min(4, Number(msg.laps) || 2));
-      room.target = room.laps * TRACK_SIZE;
+      room.laps = Math.max(1, Math.min(MAX_LAPS, Number(msg.laps) || 2));
+      room.target = room.laps * room.settings.size;
+    } else if (msg.type === 'setSettings' && isHost && room.phase === 'lobby') {
+      room.settings = sanitizeSettings(msg, room.settings);
+      room.target = room.laps * room.settings.size;
     } else if (msg.type === 'roll') {
       rollDie(room, player.id);
     } else if (msg.type === 'play') {

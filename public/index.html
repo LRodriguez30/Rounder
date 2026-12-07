@@ -2096,6 +2096,485 @@ button:disabled {
   border-radius: 10px;
   opacity: .6;
 }
+
+/* ---------- Personalizada, reversos, intro, bloqueo y podio ---------- */
+
+.custom-rules {
+  margin: 14px 0;
+  padding: 12px;
+  background: #102131;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #ffffff10;
+  font-size: 12px;
+}
+
+.setting-row:last-child { border-bottom: 0; }
+.setting-row select {
+  width: auto;
+  padding: 5px 8px;
+  font-size: 11px;
+  background: #0c1823;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.setting-row b { font: 700 11px 'DM Mono', monospace; color: var(--teal); }
+.setting-row b.off { color: var(--coral); }
+.setting-row input { accent-color: var(--orange); }
+
+.chip-hand {
+  display: flex;
+  align-items: center;
+  margin-top: 7px;
+  padding-left: 4px;
+}
+
+.chip-hand small { margin-left: 6px; font: 700 9px 'DM Mono', monospace; color: var(--muted); }
+
+.mini-back {
+  flex: none;
+  width: 14px;
+  height: 20px;
+  margin-left: -6px;
+  border-radius: 3px;
+  border: 1.5px solid var(--text);
+  background:
+    url('/assets/logo/rounder.svg') center / 70% no-repeat,
+    repeating-linear-gradient(45deg, #1b3447 0 3px, #14283a 3px 6px);
+  box-shadow: inset 0 0 0 1px var(--yellow), 1px 2px 3px #0008;
+}
+
+.mini-back:first-child { margin-left: 0; }
+
+.turn-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: #070d14aa;
+  overflow: hidden;
+  animation: ti-fade var(--ti, 3.3s) ease forwards;
+}
+
+.ti-band {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+  padding: 22px clamp(18px, 8vw, 120px);
+  background: linear-gradient(100deg, #0c1823 0%, color-mix(in srgb, var(--pc) 60%, #0c1823) 100%);
+  border-top: 4px solid var(--pc);
+  border-bottom: 4px solid var(--pc);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--pc) 60%, transparent);
+  animation: ti-slide var(--ti, 3.3s) cubic-bezier(.2,.8,.2,1) forwards;
+}
+
+.ti-icon .statue-icon { width: clamp(70px, 14vw, 120px); height: clamp(84px, 17vw, 144px); }
+
+.ti-copy small { display: block; font: 700 clamp(11px, 2vw, 15px) 'DM Mono', monospace; letter-spacing: .3em; color: var(--yellow); }
+.ti-copy strong { display: block; font: 900 clamp(44px, 11vw, 110px)/.95 'Barlow Condensed', sans-serif; text-shadow: 4px 4px 0 #000a; }
+
+@keyframes ti-slide {
+  0% { transform: translateX(-110vw); }
+  22% { transform: translateX(0); }
+  74% { transform: translateX(0); }
+  100% { transform: translateX(110vw); }
+}
+
+@keyframes ti-fade { 0% { opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
+
+.player-chip.forced { box-shadow: 0 0 0 3px var(--coral), 0 0 26px #f45b6999; }
+
+.skip-slam {
+  position: fixed;
+  z-index: 92;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  pointer-events: none;
+  border-radius: 10px;
+  background: #0c1823ee;
+  border: 2px solid var(--coral);
+  animation: slam-in .45s cubic-bezier(.2,1.8,.4,1) both;
+}
+
+.slam-icon { width: 46px; height: 46px; color: var(--coral); animation: slam-icon .5s cubic-bezier(.2,1.8,.4,1) both; }
+.slam-icon svg { width: 100%; height: 100%; }
+.slam-text { font: 900 22px/1 'Barlow Condensed', sans-serif; letter-spacing: .12em; color: var(--coral); }
+.slam-sub { font: 700 9px 'DM Mono', monospace; color: var(--muted); margin-top: 3px; }
+
+.skip-slam.break { animation: slam-break .7s ease forwards; }
+
+@keyframes slam-in { 0% { transform: scale(2.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes slam-icon { 0% { transform: scale(4) rotate(-40deg); } 100% { transform: none; } }
+@keyframes slam-break {
+  0% { transform: none; filter: none; }
+  30% { transform: scale(1.12) rotate(2deg); filter: brightness(1.6); }
+  100% { transform: scale(1.7) rotate(-6deg); opacity: 0; filter: blur(4px); }
+}
+
+.podium-screen { overflow-y: auto; place-items: start center; }
+.podium-box { width: min(640px, 100%); padding: 24px 0 30px; text-align: center; }
+.podium-box h2 { font: 900 clamp(40px, 8vw, 66px)/.9 'Barlow Condensed', sans-serif; margin: 10px 0; }
+.podium-sub { margin: 0 0 18px; font-size: 12px; color: var(--muted); }
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+  min-height: 300px;
+  margin-bottom: 20px;
+}
+
+.pod-col { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.pod-who { display: grid; justify-items: center; gap: 3px; margin-bottom: 8px; animation: pod-pop .7s calc(var(--pd) + .5s) cubic-bezier(.2,1.6,.4,1) both; }
+.pod-who .statue-icon { width: 56px; height: 68px; }
+.pod-who strong { font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pod-who span { font: 700 11px 'DM Mono', monospace; color: var(--yellow); }
+
+.pod-block {
+  width: 100%;
+  display: grid;
+  place-items: start center;
+  padding-top: 10px;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, var(--pc), color-mix(in srgb, var(--pc) 35%, #0c1823));
+  border: 2px solid #ffffff55;
+  border-bottom: 0;
+  transform-origin: bottom;
+  animation: pod-rise .9s var(--pd) cubic-bezier(.2,.9,.2,1) both;
+}
+
+.pod-block b { font: 900 38px 'Barlow Condensed', sans-serif; color: #101c2c; }
+.place-1 .pod-block { height: 150px; }
+.place-2 .pod-block { height: 105px; }
+.place-3 .pod-block { height: 72px; }
+
+.pod-crown { font-size: 34px; color: var(--yellow); animation: pod-pop .7s calc(var(--pd) + .8s) cubic-bezier(.2,1.8,.4,1) both; text-shadow: 0 0 18px var(--yellow); }
+
+@keyframes pod-rise { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+@keyframes pod-pop { 0% { transform: scale(0) translateY(30px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+.score-list { display: grid; gap: 8px; text-align: left; margin-bottom: 18px; animation: pod-pop .6s 3.2s both; }
+.score-row { padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.score-head { display: flex; justify-content: space-between; font-size: 13px; }
+.score-stats { margin-top: 3px; font: 10px 'DM Mono', monospace; color: var(--muted); }
+.score-bonus { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.bonus-chip { padding: 2px 8px; border-radius: 10px; background: #ffd16622; border: 1px solid var(--yellow); color: var(--yellow); font: 700 9px 'DM Mono', monospace; }
+
+.podium-actions { display: grid; gap: 8px; justify-items: center; animation: pod-pop .6s 3.4s both; }
+
+.turn-intro.light { background: transparent; }
+.turn-intro.light .ti-band { padding-top: 14px; padding-bottom: 14px; }
+.turn-intro.light .ti-icon .statue-icon { width: 64px; height: 78px; }
+.turn-intro.light .ti-copy strong { font-size: clamp(34px, 8vw, 64px); }
+
+.badge-status { display: flex; align-items: center; gap: 3px; padding: 0 6px; border-color: var(--sc); }
+.badge-status small { font: 800 9px 'DM Mono', monospace; color: var(--sc); }
+
+/* ---------- Ambiente de los eventos en el tablero ---------- */
+
+.board-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  animation: amb-in 1.2s both;
+  animation-delay: calc(-1 * var(--elapsed, 0ms));
+}
+
+.board-ambient i { position: absolute; display: block; left: var(--x); top: var(--y); }
+
+@keyframes amb-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Viento favorable y en contra */
+.ev-bonus i, .ev-headwind i {
+  width: 46px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #36d6c3cc, transparent);
+  animation: wind-r var(--t) linear infinite;
+}
+.ev-headwind i { background: linear-gradient(90deg, transparent, #9db8ccbb, transparent); animation-name: wind-l; }
+@keyframes wind-r { from { left: -14%; } to { left: 112%; } }
+@keyframes wind-l { from { left: 112%; } to { left: -14%; } }
+
+/* Terreno inestable */
+.ev-rough { background: radial-gradient(circle, transparent 50%, #5a381a55 100%); }
+.ev-rough i {
+  top: auto; bottom: -6%;
+  width: calc(7px * var(--s)); height: calc(7px * var(--s));
+  border-radius: 50%; background: #c77d3acc;
+  animation: dust-up var(--t) ease-in infinite;
+}
+@keyframes dust-up { from { bottom: -6%; opacity: .9; } to { bottom: 85%; opacity: 0; } }
+
+/* Festival de cartas */
+.ev-draw i {
+  top: -6%; width: 8px; height: 13px;
+  background: hsl(var(--h) 90% 62%);
+  animation: confetti var(--t) linear infinite;
+}
+@keyframes confetti {
+  from { top: -6%; transform: rotate(0) translateX(0); }
+  to { top: 106%; transform: rotate(540deg) translateX(24px); }
+}
+
+/* Impulso general */
+.ev-sprint { background: radial-gradient(circle, transparent 55%, #ffd16626 100%); }
+.ev-sprint i {
+  top: -25%; width: 2px; height: 64px;
+  background: linear-gradient(transparent, #ffd166dd, transparent);
+  animation: streak 1s linear infinite;
+}
+@keyframes streak { from { top: -25%; } to { top: 112%; } }
+
+/* Zona segura */
+.ev-safe { background: radial-gradient(circle, #48c78e18, transparent 72%); }
+.ev-safe i {
+  top: auto; bottom: -8%;
+  width: calc(16px * var(--s)); height: calc(16px * var(--s));
+  border: 1.5px solid #48c78ecc; border-radius: 50%;
+  animation: bubble var(--t) ease-in infinite;
+}
+@keyframes bubble { from { bottom: -8%; opacity: .9; } to { bottom: 100%; opacity: 0; } }
+
+/* Cambio de sentido */
+.ev-reverse i { display: none; }
+.ev-reverse::before {
+  content: ''; position: absolute; inset: -20%;
+  background: conic-gradient(from 0deg, transparent 0 60deg, #36a9e855 95deg, transparent 140deg 220deg, #a78bfa55 260deg, transparent 300deg);
+  animation: swirl 9s linear infinite;
+  animation-delay: calc(-1 * var(--elapsed, 0ms));
+}
+@keyframes swirl { to { transform: rotate(360deg); } }
+
+/* Comodín salvaje */
+.ev-wild i { display: none; }
+.ev-wild {
+  background: linear-gradient(120deg, #ff8a3630, #36d6c330, #a78bfa30, #ffd16630, #ff8a3630);
+  background-size: 300% 300%;
+  animation: amb-in 1.2s both, rainbow 6s linear infinite;
+  animation-delay: calc(-1 * var(--elapsed, 0ms));
+}
+@keyframes rainbow { to { background-position: 300% 0; } }
+
+/* Apagón */
+.ev-blackout {
+  background: radial-gradient(circle at 50% 50%, transparent 18%, #000d 78%);
+  animation: amb-in 1.2s both, blackout-flick 3.4s steps(1) infinite;
+  animation-delay: calc(-1 * var(--elapsed, 0ms));
+}
+.ev-blackout i {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: #ffd166; box-shadow: 0 0 10px #ffd166;
+  animation: firefly var(--t) ease-in-out infinite alternate;
+}
+@keyframes firefly { from { transform: translate(0, 0); opacity: .2; } to { transform: translate(34px, -24px); opacity: 1; } }
+@keyframes blackout-flick { 0%, 100% { opacity: 1; } 62% { opacity: .82; } 66% { opacity: 1; } 90% { opacity: .9; } }
+
+/* Prohibición de color */
+.ev-color-ban i { display: none; }
+.ev-color-ban {
+  box-shadow: inset 0 0 40px 8px var(--ban);
+  animation: amb-in 1.2s both, ban-pulse 2s ease-in-out infinite;
+  animation-delay: calc(-1 * var(--elapsed, 0ms));
+}
+@keyframes ban-pulse { 50% { box-shadow: inset 0 0 60px 14px var(--ban); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .board-ambient i, .board-ambient, .board-ambient::before { animation: none !important; }
+}
+
+.turn-flow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: #0c1823;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  font: 700 11px 'DM Mono', monospace;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+.turn-flow b { color: var(--text); font-weight: 800; }
+.turn-flow i { font-style: normal; color: var(--yellow); }
+.turn-flow span:first-child { color: var(--yellow); }
+.turn-flow span:first-child b { color: var(--yellow); }
+
+/* ---------- Movimiento carta por carta y avisos discretos ---------- */
+
+.step-card {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 52px;
+  height: 72px;
+  z-index: 74;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 9px;
+  background: var(--card, #333);
+  color: #14202b;
+  box-shadow: 0 10px 18px #000a;
+  font: 900 26px 'Barlow Condensed', sans-serif;
+}
+
+.step-card.label {
+  background: #0c1823;
+  color: var(--yellow);
+  border-color: var(--yellow);
+  font-size: 14px;
+  letter-spacing: .04em;
+}
+
+.cell-pop {
+  position: fixed;
+  top: 92px;
+  left: 50%;
+  z-index: 72;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(92vw, 460px);
+  padding: 10px 16px 10px 10px;
+  background: #0c1823ee;
+  border: 2px solid var(--ce, var(--yellow));
+  border-radius: 14px;
+  box-shadow: 0 12px 30px #000a, 0 0 24px color-mix(in srgb, var(--ce, #ffd166) 55%, transparent);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: cell-pop 1.85s ease forwards;
+}
+
+.cp-icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--ce);
+  color: #101c2c;
+}
+
+.cp-icon svg { width: 100%; height: 100%; }
+.cell-pop b { display: block; font: 900 22px/1 'Barlow Condensed', sans-serif; letter-spacing: .03em; }
+.cell-pop small { display: block; margin-top: 3px; font-size: 11px; line-height: 1.4; color: var(--muted); }
+
+@keyframes cell-pop {
+  0% { opacity: 0; transform: translate(-50%, -20px) scale(.9); }
+  12% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+  18% { transform: translate(-50%, 0) scale(1); }
+  85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -10px); }
+}
+
+.track-cell.cell-hit { animation: cell-hit 1.2s ease; z-index: 12; }
+
+@keyframes cell-hit {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  40% { transform: translate(-50%, -50%) scale(1.55); box-shadow: 0 0 0 8px #ffffffaa, 0 0 24px #fff; }
+}
+
+.track-cell.event-cell.used { opacity: .38; filter: grayscale(.8); box-shadow: none; }
+
+/* ---------- Mano en abanico, cartas perdidas y jugadas detectadas ---------- */
+
+.hand {
+  gap: 0;
+  padding: 46px 12px 14px;
+  overflow: visible;
+  min-height: 190px;
+  justify-content: center;
+}
+
+.hand .card {
+  margin-left: var(--ml, 8px);
+  transform: translateY(var(--lift, 0px)) rotate(var(--rot, 0deg));
+  transform-origin: 50% 130%;
+  cursor: grab;
+  transition: transform .22s cubic-bezier(.2,.9,.3,1), box-shadow .2s;
+}
+
+.hand .card:first-child { margin-left: 0; }
+
+.hand .card:hover {
+  transform: translateY(calc(var(--lift, 0px) - 30px)) rotate(0deg) scale(1.1);
+  z-index: 60 !important;
+}
+
+.hand .card.selected {
+  transform: translateY(calc(var(--lift, 0px) - 40px)) rotate(0deg) scale(1.08);
+  z-index: 61 !important;
+}
+
+.hand .card.previewing {
+  transform: translateY(calc(var(--lift, 0px) - 34px)) rotate(0deg) scale(1.1);
+  z-index: 62 !important;
+}
+
+.hand .card:active { cursor: grabbing; }
+
+.lost-card {
+  position: fixed;
+  z-index: 76;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  background: var(--card, #333);
+  color: #14202b;
+  font: 900 30px 'Barlow Condensed', sans-serif;
+  box-shadow: 0 0 0 3px var(--coral), 0 0 24px var(--coral);
+}
+
+.combo-hints {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 9px 11px;
+  background: #102131;
+  border: 1px dashed var(--teal);
+  border-radius: 10px;
+}
+
+.combo-hints small { width: 100%; font: 700 9px 'DM Mono', monospace; letter-spacing: .12em; color: var(--teal); }
+
+.hint-chip {
+  display: grid;
+  gap: 1px;
+  padding: 6px 11px;
+  text-align: left;
+  color: var(--text);
+  background: #0c1823;
+  border: 1px solid var(--teal);
+  border-radius: 9px;
+  transition: transform .15s, background .15s;
+}
+
+.hint-chip:hover { transform: translateY(-2px); background: #123241; }
+.hint-chip b { font: 800 12px 'Barlow Condensed', sans-serif; letter-spacing: .06em; }
+.hint-chip span { font: 700 9px 'DM Mono', monospace; color: var(--muted); }
 </style>
 </head>
 
@@ -2228,11 +2707,41 @@ const POWERS = {
     color: '#A78BFA',
     description: 'Reemplaza el evento activo por otro.',
     svg: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>'
+  },
+  harvest: {
+    name: 'Cosecha',
+    icon: '✚',
+    color: '#48C78E',
+    description: 'Robas 2 cartas al inicio de tus próximos 5 turnos.',
+    svg: '<rect x="5" y="7" width="10" height="14" rx="2"/><path d="M9 4l9 2 3 13"/><path d="M10 14h4M12 12v4"/>'
+  },
+  turbo: {
+    name: 'Turbo',
+    icon: '➤',
+    color: '#FF8A36',
+    description: 'Tus próximas 3 jugadas con números avanzan 2 casillas más.',
+    svg: '<path d="M5 19l4-4"/><path d="M14 4c4 0 6 2 6 6-3 1-6 4-8 6l-4-4c2-2 5-5 6-8z"/><circle cx="14.5" cy="9.5" r="1.5"/>'
+  },
+  fortress: {
+    name: 'Fortaleza',
+    icon: '▣',
+    color: '#7FA8C9',
+    description: 'Durante 4 turnos nadie puede capturarte ni hacerte retroceder.',
+    svg: '<path d="M4 21V8l3 2V6l3 2V4l2 2 2-2v4l3-2v4l3-2v13z"/><path d="M10 21v-5h4v5"/>'
+  }
+};
+
+// Estados que no son poderes.
+const STATUS_EXTRA = {
+  slow: {
+    name: 'Freno',
+    color: '#7FA8C9',
+    svg: '<path d="M12 4v14"/><path d="M6 12l6 6 6-6"/>'
   }
 };
 
 function powerSVG(id, size = 40) {
-  const power = POWERS[id];
+  const power = POWERS[id] || STATUS_EXTRA[id];
   if (!power) return '';
 
   return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${power.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${power.svg}</svg>`;
@@ -2307,6 +2816,128 @@ let rectStore = {};
 
 // Orden de la mano (solo local): arrastrando o con botones.
 let handOrder = [];
+let clientLockUntil = 0;
+let introTimer = null;
+let centerHeld = null;
+let centerUntil = 0;
+
+// Tiempos de animación (los mismos que usa el servidor).
+const STEP_BASE = 650;
+const STEP_PER = 230;
+const MOVE_PER = 200;
+const MOVE_CAP = 2400;
+let lastIntroTurn = -1;
+let lockTimer = null;
+
+const SPECIAL_LABELS = {
+  X: 'Trueque',
+  F: 'Freno',
+  K: 'Ahorro',
+  S: 'Salto',
+  R: 'Reversa',
+  M2: 'Menos 2',
+  M4: 'Menos 4',
+  M6: 'Menos 6',
+  W: 'Ruleta (carta negra)',
+  P2: 'Cofre: carta +2',
+  P4: 'Cofre: carta +4'
+};
+
+const LEVEL_LABELS = {
+  0: 'Prohibida',
+  0.5: 'Rara',
+  1: 'Normal',
+  2: 'Frecuente',
+  3: 'Muy frecuente'
+};
+
+function settingsPanelHTML(editable) {
+  const settings = state.settings;
+  if (!settings) return '';
+
+  const rows = Object.keys(SPECIAL_LABELS).map(key => {
+    const level = settings.specials[key];
+
+    return editable
+      ? `
+        <label class="setting-row">
+          <span>${SPECIAL_LABELS[key]}</span>
+          <select data-special="${key}">
+            ${Object.entries(LEVEL_LABELS).map(([value, label]) => `
+              <option value="${value}" ${Number(value) === level ? 'selected' : ''}>${label}</option>
+            `).join('')}
+          </select>
+        </label>
+      `
+      : `
+        <div class="setting-row">
+          <span>${SPECIAL_LABELS[key]}</span>
+          <b class="${level === 0 ? 'off' : ''}">${LEVEL_LABELS[level]}</b>
+        </div>
+      `;
+  }).join('');
+
+  const captureLabel = {
+    lap: 'Vuelve al inicio de la vuelta',
+    steps: 'Retrocede 6 casillas'
+  };
+
+  const handText = settings.handLimit ? settings.handLimit : 'Sin límite';
+
+  return `
+    <div class="custom-rules">
+      <div class="eyebrow">TABLERO Y REGLAS</div>
+
+      ${
+        editable
+          ? `
+            <label class="setting-row">
+              <span>Vueltas (1 a 20)</span>
+              <input id="optLaps" type="number" min="1" max="20" value="${state.laps}">
+            </label>
+
+            <label class="setting-row">
+              <span>Casillas del tablero (18 a 72)</span>
+              <input id="optSize" type="number" min="18" max="72" value="${settings.size}">
+            </label>
+
+            <label class="setting-row">
+              <span>Límite de cartas en mano (0 = sin límite)</span>
+              <input id="optHand" type="number" min="0" max="30" value="${settings.handLimit}">
+            </label>
+
+            <label class="setting-row">
+              <span>Al capturar</span>
+              <select id="optCapture">
+                <option value="lap" ${settings.captureMode === 'lap' ? 'selected' : ''}>${captureLabel.lap}</option>
+                <option value="steps" ${settings.captureMode === 'steps' ? 'selected' : ''}>${captureLabel.steps}</option>
+              </select>
+            </label>
+
+            <label class="setting-row">
+              <span>Puntaje con bonus y podio</span>
+              <input id="optScoring" type="checkbox" ${settings.scoring ? 'checked' : ''}>
+            </label>
+          `
+          : `
+            <div class="setting-row"><span>Vueltas</span><b>${state.laps}</b></div>
+            <div class="setting-row"><span>Casillas del tablero</span><b>${settings.size}</b></div>
+            <div class="setting-row"><span>Límite de cartas en mano</span><b>${handText}</b></div>
+            <div class="setting-row"><span>Al capturar</span><b>${captureLabel[settings.captureMode]}</b></div>
+            <div class="setting-row"><span>Puntaje con bonus y podio</span><b>${settings.scoring ? 'Sí' : 'No'}</b></div>
+          `
+      }
+
+      <p class="small" style="margin:8px 0 0">
+        Meta: ${state.laps * settings.size} casillas en total.
+      </p>
+
+      <div class="eyebrow" style="margin-top:12px">CARTAS ESPECIALES</div>
+      ${rows}
+    </div>
+  `;
+}
+
 let drag = null;
 let justDragged = false;
 
@@ -2422,7 +3053,7 @@ function hideConnBanner() {
 }
 
 function removeOverlays() {
-  document.querySelectorAll('.winner, .dice-screen, .game-announcement, .fly-card, .roulette-screen, .reward-pop, .cell-event')
+  document.querySelectorAll('.winner, .dice-screen, .game-announcement, .fly-card, .roulette-screen, .reward-pop, .cell-event, .turn-intro, .skip-slam, .lost-card, .step-card, .cell-pop')
     .forEach(element => element.remove());
 
   clearInterval(diceTimer);
@@ -2431,6 +3062,8 @@ function removeOverlays() {
 }
 
 function backToMenu() {
+  clearTimeout(introTimer);
+  lastIntroTurn = -1;
   state = null;
   selectedCards = [];
   lastActionSignature = null;
@@ -2548,8 +3181,62 @@ function handleMessage(event) {
     handOrder = [];
   }
 
+  clientLockUntil = Date.now() + (state.lockMs || 0);
+
+  clearTimeout(lockTimer);
+
+  if (state.lockMs > 0) {
+    lockTimer = setTimeout(() => {
+      if (state) render(state);
+    }, state.lockMs + 60);
+  }
+
+  // La carta central se actualiza cuando termina el movimiento.
+  const act = state.lastAction;
+
+  if (
+    previous &&
+    act &&
+    act.seq !== previous.lastAction?.seq &&
+    act.steps?.length
+  ) {
+    centerHeld = previous.top;
+    centerUntil = Date.now() + (act.moveMs || 0);
+
+    setTimeout(() => {
+      centerUntil = 0;
+
+      if (state?.lastAction?.seq === act.seq) {
+        render({ ...state, top: centerHeld });
+      }
+    }, (act.moveMs || 0) + 40);
+  }
+
+  const startsNow =
+    previous?.phase === 'dice' && state.phase === 'play';
+
   render(previous);
   syncMusic(state.phase);
+
+  if (startsNow) {
+    lastIntroTurn = state.turnCount;
+    showTurnIntro();
+  } else if (state.phase === 'play') {
+    // Un turno nuevo = turnCount distinto al último anunciado.
+    // Al reconectar solo se memoriza, para no repetir el anuncio.
+    if (!previous) {
+      lastIntroTurn = state.turnCount;
+    } else if (state.turnCount !== lastIntroTurn) {
+      lastIntroTurn = state.turnCount;
+
+      // Se anuncia cuando terminan todos los efectos de la jugada.
+      clearTimeout(introTimer);
+
+      introTimer = setTimeout(() => {
+        if (state?.phase === 'play') showTurnIntro(2000, true);
+      }, Math.max(0, (state.lockMs || 0) - 2000));
+    }
+  }
 
   handleAction(previous);
   handleColorBan(previous);
@@ -2659,6 +3346,145 @@ function resumeSavedSession() {
 }
 
 /* ANIMACIONES DE ACCIONES */
+
+// «Es el turno de …»: entra por la izquierda, se detiene y sale por la derecha.
+function showTurnIntro(ms = 3300, light = false) {
+  const p = state.players[state.turn];
+  if (!p) return;
+
+  $('.turn-intro')?.remove();
+
+  const element = document.createElement('div');
+  element.className = light ? 'turn-intro light' : 'turn-intro';
+  element.style.setProperty('--ti', `${ms}ms`);
+  element.style.setProperty('--pc', PLAYER_COLORS[p.color]?.hex || '#FFD166');
+
+  element.innerHTML = `
+    <div class="ti-band">
+      <div class="ti-icon">
+        ${statueSVG(STATUES[p.statue] || STATUES[0], 'statue-icon', p.color)}
+      </div>
+
+      <div class="ti-copy">
+        <small>${
+          !light
+            ? 'ES EL TURNO DE'
+            : state.turn === state.me
+              ? '¡ES TU TURNO!'
+              : 'SIGUE'
+        }</small>
+        <strong>${escapeHTML(p.name)}</strong>
+      </div>
+    </div>
+  `;
+
+  document.body.append(element);
+  playSound(light ? 'select' : 'combo');
+
+  setTimeout(() => element.remove(), ms + 100);
+}
+
+// El bloqueo se fuerza sobre el perfil y luego se rompe.
+function showForcedSkip(action, base = 0) {
+  const labels = { S: 'SALTO', R: 'REVERSA' };
+
+  (action.skipped || []).forEach((index, k) => {
+    setTimeout(() => {
+      const chip = chipOf(index);
+      const p = state?.players[index];
+      if (!chip || !p) return;
+
+      const rect = chip.getBoundingClientRect();
+      const reason = action.skipReasons?.[index];
+
+      chip.classList.add('blocked', 'forced');
+
+      const element = document.createElement('div');
+      element.className = 'skip-slam';
+      element.style.left = `${rect.left}px`;
+      element.style.top = `${rect.top}px`;
+      element.style.width = `${rect.width}px`;
+      element.style.height = `${rect.height}px`;
+
+      element.innerHTML = `
+        <div class="slam-icon">${ICON.block}</div>
+        <div class="slam-text">${labels[reason] || 'BLOQUEO'}</div>
+        <div class="slam-sub">${escapeHTML(p.name)} pierde el turno</div>
+      `;
+
+      document.body.append(element);
+      playSound('power');
+
+      setTimeout(() => element.classList.add('break'), 1200);
+
+      setTimeout(() => {
+        element.remove();
+        chip.classList.remove('blocked', 'forced');
+      }, 1900);
+    }, base + 500 + k * 1000);
+  });
+}
+
+// Aviso discreto de una casilla de evento (no tapa el tablero).
+function showCellPopup(ev, who) {
+  const style = CELL_STYLE[ev.type];
+  if (!style) return;
+
+  $('.cell-pop')?.remove();
+
+  const cell = document.querySelector(`.track-cell[data-position="${ev.cell}"]`);
+  cell?.classList.add('cell-hit');
+  setTimeout(() => cell?.classList.remove('cell-hit'), 1300);
+
+  const element = document.createElement('div');
+  element.className = 'cell-pop';
+  element.style.setProperty('--ce', style.color);
+
+  element.innerHTML = `
+    <div class="cp-icon">${cellIcon(ev.type, '#101C2C')}</div>
+    <div>
+      <b>${escapeHTML(ev.name)}</b>
+      <small>${escapeHTML(who)} cayó en la casilla ${ev.cell + 1}. ${escapeHTML(ev.lines?.[0] || ev.description)}</small>
+    </div>
+  `;
+
+  document.body.append(element);
+  playSound('event');
+
+  setTimeout(() => element.remove(), 1850);
+}
+
+function showChainBanner(ev) {
+  $('.cell-pop')?.remove();
+
+  const element = document.createElement('div');
+  element.className = 'cell-pop capture';
+  element.style.setProperty('--ce', '#F45B69');
+
+  element.innerHTML = `
+    <div class="cp-icon">${ICON.block}</div>
+    <div><b>${ev.kind === 'capture' ? '¡Captura!' : 'Retroceso'}</b><small>${escapeHTML(ev.message)}</small></div>
+  `;
+
+  document.body.append(element);
+  playSound('power');
+
+  if (ev.victim != null) {
+    const chip = chipOf(ev.victim);
+    chip?.classList.add('hit');
+    setTimeout(() => chip?.classList.remove('hit'), 1500);
+  }
+
+  setTimeout(() => element.remove(), 1850);
+}
+
+function showUsedCell(ev) {
+  const cell = document.querySelector(`.track-cell[data-position="${ev.cell}"]`);
+  cell?.classList.add('cell-hit');
+  setTimeout(() => cell?.classList.remove('cell-hit'), 900);
+
+  notify(`${ev.name}: ya la usaste en esta vuelta.`);
+}
 
 function showRoulette(action) {
   const roulette = action.roulette;
@@ -2965,10 +3791,72 @@ function showCellEvent(action) {
 }
 
 function animateAction(action) {
-  // Los premios solo se muestran en la pantalla de quien los gana.
-  if (action.player === state.me) showReward(action);
+  const afterMs =
+    (action.moveMs || 0) +
+    (action.chain || []).reduce((t, ev) => t + (ev.ms || 0), 0);
 
-  if (action.cellEvent) showCellEvent(action);
+  showForcedSkip(action, afterMs);
+
+  // Los premios solo se muestran en la pantalla de quien los gana.
+  if (action.player === state.me) {
+    setTimeout(() => showReward(action), action.moveMs || 0);
+  }
+
+  // Capturas y casillas de evento: después de que la ficha termina de llegar.
+  let cursor = action.moveMs || 0;
+
+  (action.chain || []).forEach(ev => {
+    const at = cursor;
+    cursor += ev.ms || 0;
+
+    const who = state.players[ev.player]?.name || '';
+
+    if (ev.kind === 'cell') {
+      setTimeout(() => {
+        showCellEvent({
+          name: who,
+          cellEvent: ev
+        });
+      }, at);
+
+      if (ev.drawn) {
+        setTimeout(() => flyFromPile(ev.player, ev.drawn), at + 1000);
+      }
+
+      if (ev.roulette) {
+        rouletteBusyUntil = Math.max(
+          rouletteBusyUntil,
+          Date.now() + at + 1000 + rouletteDuration(ev.roulette.spins.length)
+        );
+
+        setTimeout(
+          () => showRoulette({ name: who, roulette: ev.roulette }),
+          at + 1000
+        );
+      }
+    } else if (ev.kind === 'capture' || ev.kind === 'retreat') {
+      setTimeout(() => showChainBanner(ev), at);
+    } else if (ev.kind === 'used' && ev.player === state.me) {
+      setTimeout(() => showUsedCell(ev), at);
+    }
+  });
+
+  if (action.selfDraw) {
+    setTimeout(
+      () => flyFromPile(action.player, action.selfDraw),
+      action.moveMs || 0
+    );
+  }
+
+  // Cartas que se roban por Cosecha al empezar el turno.
+  if (action.startDraw) {
+    const wait = Math.max(0, (state.lockMs || 0) - 1700) + 300;
+
+    setTimeout(
+      () => flyFromPile(action.startDraw.index, action.startDraw.count),
+      wait
+    );
+  }
 
   // Robos: salen de la pila hacia quien las recibe.
   if (action.type === 'draw') {
@@ -2980,7 +3868,7 @@ function animateAction(action) {
   }
 
   if (action.roulette) {
-    const lead = action.cellEvent ? 2400 : 0;
+    const lead = 0;
 
     rouletteBusyUntil =
       Date.now() + lead + rouletteDuration(action.roulette.spins.length);
@@ -3267,7 +4155,7 @@ function playActionSound(action) {
   } else if (comboTypes.includes(action.type)) {
     playSound('combo');
   } else if (action.type === 'play') {
-    if (['R', 'S'].includes(last?.value) || /^M\d$/.test(last?.value)) {
+    if (['R', 'S', 'X', 'F', 'K'].includes(last?.value) || /^M\d$/.test(last?.value)) {
       playSound('power');
     } else {
       playSound('card');
@@ -3336,7 +4224,7 @@ function home() {
 
         <div class="hero-badges">
           <span class="pill">2–4 JUGADORES</span>
-          <span class="pill">36 CASILLAS</span>
+          <span class="pill">TABLERO AJUSTABLE</span>
           <span class="pill">UN EVENTO POR RONDA</span>
         </div>
 
@@ -3443,6 +4331,9 @@ function home() {
                 <option value="2" selected>2 vueltas · Normal</option>
                 <option value="3">3 vueltas · Larga</option>
                 <option value="4">4 vueltas · Extrema</option>
+                <option value="6">6 vueltas · Maratón</option>
+                <option value="8">8 vueltas · Épica</option>
+                <option value="10">10 vueltas · Eterna</option>
               </select>
             </div>
 
@@ -3720,20 +4611,7 @@ function lobby() {
           ${
             host
               ? `
-                <div class="field">
-                  <label>Vueltas</label>
-
-                  <select id="lobbyLaps">
-                    ${[1, 2, 3, 4].map(n => `
-                      <option
-                        value="${n}"
-                        ${state.laps === n ? 'selected' : ''}
-                      >
-                        ${n} ${n === 1 ? 'vuelta' : 'vueltas'}
-                      </option>
-                    `).join('')}
-                  </select>
-                </div>
+                ${settingsPanelHTML(true)}
 
                 <button
                   class="btn primary block"
@@ -3747,6 +4625,12 @@ function lobby() {
                 <p class="small">
                   Esperando al anfitrión para comenzar…
                 </p>
+
+                <p class="small">
+                  Vueltas: <b>${state.laps}</b>
+                </p>
+
+                ${settingsPanelHTML(false)}
               `
           }
         </section>
@@ -3844,20 +4728,55 @@ function lobby() {
     }
   );
 
+  $('#optLaps')?.addEventListener('change', event => {
+    send({ type: 'setLaps', laps: Number(event.target.value) });
+  });
+
+  $('#optSize')?.addEventListener('change', event => {
+    send({ type: 'setSettings', size: Number(event.target.value) });
+  });
+
+  $('#optHand')?.addEventListener('change', event => {
+    send({ type: 'setSettings', handLimit: Number(event.target.value) });
+  });
+
+  $('#optCapture')?.addEventListener('change', event => {
+    send({ type: 'setSettings', captureMode: event.target.value });
+  });
+
+  $('#optScoring')?.addEventListener('change', event => {
+    send({ type: 'setSettings', scoring: event.target.checked });
+  });
+
+  document.querySelectorAll('[data-special]').forEach(select => {
+    select.addEventListener('change', () => {
+      send({
+        type: 'setSettings',
+        specials: { [select.dataset.special]: Number(select.value) }
+      });
+    });
+  });
+
   $('#leave').onclick = leaveRoom;
 }
 
 /* TABLERO Y FICHAS */
 
-function pointAt(position) {
+function pointAt(position, size = state?.size || 36) {
   const angle =
-    (-90 + (position % 36) * 10) *
+    (-90 + (position % size) * (360 / size)) *
     Math.PI / 180;
 
   return {
     x: 50 + 42 * Math.cos(angle),
     y: 50 + 42 * Math.sin(angle)
   };
+}
+
+// La ficha crece o se encoge con el tamaño de las casillas.
+function tokenSize() {
+  const cell = Math.min(7.1, 2 * Math.PI * 42 / (state.size || 36) * .82);
+  return Math.min(12, cell * 2);
 }
 
 function statueHTML(player, index) {
@@ -3879,6 +4798,8 @@ function statueHTML(player, index) {
       style="
         left:${position.x}%;
         top:${position.y}%;
+        width:${tokenSize().toFixed(2)}%;
+        height:${(tokenSize() * 4 / 3).toFixed(2)}%;
       "
     >
       ${statueSVG(statue, 'statue-icon', player.color)}
@@ -3893,6 +4814,33 @@ function cardMeta(card) {
       desc: 'Carta negra: gira la ruleta y recibes un premio o un castigo al azar. Se puede jugar siempre.',
       symbol: WHEEL_ICON,
       label: 'RULETA'
+    };
+  }
+
+  if (card.value === 'X') {
+    return {
+      title: 'Trueque',
+      desc: 'Intercambias una carta al azar con el siguiente jugador.',
+      symbol: '⇆',
+      label: 'TRUEQUE'
+    };
+  }
+
+  if (card.value === 'F') {
+    return {
+      title: 'Freno',
+      desc: 'La próxima jugada con números del siguiente jugador avanza 2 casillas menos.',
+      symbol: '▼',
+      label: 'FRENO'
+    };
+  }
+
+  if (card.value === 'K') {
+    return {
+      title: 'Ahorro',
+      desc: 'Avanza 3 casillas y robas una carta.',
+      symbol: '＋1',
+      label: 'AHORRO'
     };
   }
 
@@ -3944,6 +4892,10 @@ function cardMeta(card) {
   };
 }
 
+// Casillas que avanza una carta (igual que en el servidor).
+const amountOf = card =>
+  typeof card?.value === 'number' ? card.value : card.value === 'K' ? 3 : 2;
+
 function isNumericCard(card) {
   return typeof card?.value === 'number';
 }
@@ -3983,6 +4935,267 @@ function getVariant(cards, type) {
   }
 
   return null;
+}
+
+// Abanico: las cartas se curvan y se solapan cuando no caben.
+function layoutFan() {
+  const hand = $('.hand');
+  if (!hand) return;
+
+  const cards = [...hand.querySelectorAll('.card')];
+  const n = cards.length;
+  if (!n) return;
+
+  const width = cards[0].offsetWidth || 70;
+  const room = hand.clientWidth - 24;
+  const natural = n * width + (n - 1) * 8;
+
+  const overlap = natural > room ? (n * width - room) / (n - 1) : -8;
+  const step = Math.min(5, 36 / Math.max(n, 2));
+  const mid = (n - 1) / 2;
+  const k = 26 / Math.max(1, mid * mid);
+
+  cards.forEach((card, i) => {
+    const d = i - mid;
+
+    card.style.setProperty('--rot', `${(d * step).toFixed(2)}deg`);
+    card.style.setProperty('--lift', `${(d * d * k).toFixed(1)}px`);
+    card.style.setProperty('--ml', i === 0 ? '0px' : `${-overlap}px`);
+    card.style.zIndex = String(i + 1);
+  });
+}
+
+window.addEventListener('resize', () => {
+  if (state?.phase === 'play') layoutFan();
+});
+
+// Cartas que te quitan: se sacuden, se tiñen de rojo y salen volando.
+let handSnapshot = {};
+
+function snapshotHand() {
+  handSnapshot = {};
+
+  document.querySelectorAll('.hand [data-card]').forEach(element => {
+    const id = Number(element.dataset.card);
+    const card = state.hand.find(item => item.id === id);
+    if (!card) return;
+
+    const r = element.getBoundingClientRect();
+
+    handSnapshot[id] = {
+      rect: { left: r.left, top: r.top, width: r.width, height: r.height },
+      card
+    };
+  });
+}
+
+function animateLostCards(previous) {
+  const action = state.lastAction;
+
+  if (
+    !previous ||
+    previous === state ||
+    !previous.hand ||
+    !action ||
+    action.seq === previous.lastAction?.seq
+  ) {
+    return;
+  }
+
+  const now = new Set(state.hand.map(card => card.id));
+
+  const played =
+    action.player === state.me
+      ? new Set((action.cards || []).map(card => card.id))
+      : new Set();
+
+  const lost = previous.hand.filter(
+    card => !now.has(card.id) && !played.has(card.id)
+  );
+
+  if (!lost.length) return;
+
+  // Aduana: ocurre cuando le toca a ese evento; lo demás tras el movimiento.
+  let delay = action.moveMs || 0;
+  let cursor = delay;
+
+  for (const ev of action.chain || []) {
+    if (ev.type === 'tax') {
+      delay = cursor + 1000;
+      break;
+    }
+
+    cursor += ev.ms || 0;
+  }
+
+  const target =
+    action.player !== state.me
+      ? chipOf(action.player)
+      : document.getElementById('board');
+
+  const to = target?.getBoundingClientRect();
+
+  lost.forEach((card, i) => {
+    const snap = handSnapshot[card.id];
+    if (!snap) return;
+
+    const ghost = document.createElement('div');
+    ghost.className = 'lost-card';
+    ghost.style.left = `${snap.rect.left}px`;
+    ghost.style.top = `${snap.rect.top}px`;
+    ghost.style.width = `${snap.rect.width}px`;
+    ghost.style.height = `${snap.rect.height}px`;
+    ghost.style.setProperty('--card', COLORS[card.color] || '#333');
+    ghost.innerHTML = `<b>${cardMeta(card).symbol}</b>`;
+
+    document.body.append(ghost);
+
+    const dx = to ? to.left + to.width / 2 - (snap.rect.left + snap.rect.width / 2) : 0;
+    const dy = to ? to.top + to.height / 2 - (snap.rect.top + snap.rect.height / 2) : -200;
+
+    ghost.animate(
+      [
+        { transform: 'none', opacity: 1, offset: 0 },
+        { transform: 'translateX(-7px) rotate(-4deg)', offset: .1 },
+        { transform: 'translateX(7px) rotate(4deg)', offset: .2 },
+        { transform: 'translateX(-5px) rotate(-3deg)', offset: .3 },
+        { transform: 'none', opacity: 1, offset: .42 },
+        { transform: `translate(${dx}px, ${dy}px) scale(.3) rotate(16deg)`, opacity: 0, offset: 1 }
+      ],
+      {
+        duration: 1400,
+        delay: delay + i * 170,
+        easing: 'ease-in-out',
+        fill: 'both'
+      }
+    ).onfinish = () => ghost.remove();
+  });
+
+  setTimeout(
+    () => notify(`Te quitaron ${lost.length} carta${lost.length > 1 ? 's' : ''}.`),
+    delay
+  );
+
+  playSound('draw');
+}
+
+// Rounder revisa tu mano y propone combos; se recalcula tras cada jugada.
+function findHints() {
+  const hand = state.hand.filter(isNumericCard);
+  if (hand.length < 2) return [];
+
+  const found = new Map();
+
+  const consider = cards => {
+    const type = getCombinationType(cards);
+
+    if (!type || type === 'play' || cards.length < 2) return;
+
+    const ordered =
+      type === 'ladder'
+        ? [...cards].sort((a, b) => a.value - b.value)
+        : cards;
+
+    const sig = ordered.map(c => c.id).sort((a, b) => a - b).join(',');
+    if (found.has(sig)) return;
+
+    const preview = getPlayPreview(ordered);
+
+    found.set(sig, {
+      ids: ordered.map(c => c.id),
+      type,
+      label: comboStatusLabel(ordered, type),
+      movement: preview ? preview.movement : 0
+    });
+  };
+
+  // Pares y tríos del mismo número.
+  const byValue = {};
+  hand.forEach(card => (byValue[card.value] = byValue[card.value] || []).push(card));
+
+  Object.values(byValue).forEach(group => {
+    for (let i = 0; i < group.length; i++) {
+      for (let j = i + 1; j < group.length; j++) {
+        consider([group[i], group[j]]);
+
+        for (let k = j + 1; k < group.length; k++) {
+          consider([group[i], group[j], group[k]]);
+        }
+      }
+    }
+  });
+
+  // Escaleras de 3 a 6 números seguidos.
+  for (let len = 3; len <= 6; len++) {
+    for (let start = 1; start + len - 1 <= 6; start++) {
+      const values = Array.from({ length: len }, (_, i) => start + i);
+
+      if (!values.every(v => byValue[v]?.length)) continue;
+
+      // Del mismo color (escalera de color).
+      for (let color = 0; color < 4; color++) {
+        const sameColor = values.map(v => byValue[v].find(c => c.color === color));
+        if (sameColor.every(Boolean)) consider(sameColor);
+      }
+
+      // Mezclando colores: prioriza la carta que encaja con la mesa.
+      consider(values.map(v =>
+        byValue[v].find(c => cardFits(c, state.top)) || byValue[v][0]
+      ));
+    }
+  }
+
+  // Rachas: cada carta encaja con la anterior.
+  let nodes = 0;
+
+  const walk = (chain, used, previous) => {
+    if (nodes++ > 3000) return;
+    if (chain.length >= 2) consider([...chain]);
+    if (chain.length >= 5) return;
+
+    for (const card of hand) {
+      if (used.has(card.id) || !cardFits(card, previous)) continue;
+
+      chain.push(card);
+      used.add(card.id);
+      walk(chain, used, card);
+      chain.pop();
+      used.delete(card.id);
+    }
+  };
+
+  walk([], new Set(), state.top);
+
+  // La mejor de cada tipo, de mayor a menor avance.
+  const best = new Map();
+
+  [...found.values()]
+    .sort((a, b) => b.movement - a.movement)
+    .forEach(hint => {
+      if (!best.has(hint.label)) best.set(hint.label, hint);
+    });
+
+  return [...best.values()].slice(0, 4);
+}
+
+function comboHintsHTML(active) {
+  if (!active) return '';
+
+  const hints = findHints();
+  if (!hints.length) return '';
+
+  return `
+    <div class="combo-hints">
+      <small>ROUNDER DETECTÓ ${hints.length} ${hints.length === 1 ? 'JUGADA' : 'JUGADAS'}</small>
+
+      ${hints.map(hint => `
+        <button class="hint-chip" data-hint="${hint.ids.join(',')}">
+          <b>${hint.label}</b>
+          <span>${hint.ids.length} cartas · +${hint.movement}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
 }
 
 function orderedHand() {
@@ -4269,8 +5482,7 @@ function getPlayPreview(cards) {
   if (!type || type === 'wild' || type === 'rare') return null;
 
   let movement = cards.reduce(
-    (sum, card) =>
-      sum + (isNumericCard(card) ? card.value : 2),
+    (sum, card) => sum + amountOf(card),
     0
   );
 
@@ -4291,6 +5503,13 @@ function getPlayPreview(cards) {
   // Premio de casillas por escalera de color o real.
   movement += BONUS_MOVE[getVariant(cards, type)] || 0;
 
+  const mine = state.players[state.me]?.statuses || {};
+
+  if (cards.some(isNumericCard)) {
+    if (mine.turbo > 0) movement += 2;
+    if (mine.slow > 0) movement = Math.max(1, movement - 2);
+  }
+
   const player = state.players[state.me];
 
   const destination = Math.min(
@@ -4302,7 +5521,7 @@ function getPlayPreview(cards) {
     type,
     movement,
     destination,
-    position: destination % 36,
+    position: destination % (state.size || 36),
     remaining: Math.max(0, state.target - destination)
   };
 }
@@ -4438,6 +5657,11 @@ function playerStripHTML() {
         <div class="chip-badges">
           ${p.host ? `<span class="badge badge-host" title="Anfitrión">${ICON.crown}</span>` : ''}
           ${p.shield ? `<span class="badge badge-shield" title="Escudo activo">${ICON.shield}</span>` : ''}
+          ${Object.entries(p.statuses || {}).map(([id, turns]) => `
+            <span class="badge badge-status" style="--sc:${(POWERS[id] || STATUS_EXTRA[id])?.color || '#fff'}" title="${(POWERS[id] || STATUS_EXTRA[id])?.name || id}: ${turns}">
+              ${powerSVG(id, 12)}<small>${turns}</small>
+            </span>
+          `).join('')}
           ${p.blocked ? `<span class="badge badge-block ${p.blocked === 'D' ? 'plus2' : ''}" title="${blockedTitle(p.blocked)}">${p.blocked === 'D' ? '+2' : ICON.block}</span>` : ''}
         </div>
 
@@ -4450,7 +5674,7 @@ function playerStripHTML() {
         </div>
 
         <div class="chip-meta">
-          VUELTA ${Math.min(state.laps, Math.floor(p.progress / 36) + 1)}
+          VUELTA ${Math.min(state.laps, Math.floor(p.progress / (state.size || 36)) + 1)}
           / ${state.laps}
           · ${p.progress}/${state.target}
         </div>
@@ -4458,6 +5682,14 @@ function playerStripHTML() {
         <div class="progress">
           <i style="width:${Math.min(100, p.progress / state.target * 100)}%"></i>
         </div>
+
+        ${
+          index !== state.me && p.cards > 0
+            ? `<div class="chip-hand" title="${p.cards} cartas">${
+                Array.from({ length: Math.min(p.cards, 12) }, () => '<i class="mini-back"></i>').join('')
+              }<small>×${p.cards}</small></div>`
+            : ''
+        }
 
         ${!p.online ? '<div class="chip-status">DESCONECTADO</div>' : ''}
         ${p.online && p.cards === 0 && state.phase === 'play' ? '<div class="chip-status empty">MANO VACÍA</div>' : ''}
@@ -4482,8 +5714,27 @@ function turnBarHTML(previous) {
   const reversed =
     previous && previous.direction !== state.direction;
 
+  const nextIdx = state.phase === 'play' ? nextPlayerIndex() : -1;
+  const nowP = state.players[state.turn];
+  const nextP = state.players[nextIdx];
+
+  const flow =
+    state.phase === 'play' && nowP
+      ? `
+        <div class="turn-flow">
+          <span>JUEGA <b>${escapeHTML(nowP.name)}</b></span>
+          ${
+            nextP
+              ? `<i>▸</i><span class="soon">SIGUE <b>${escapeHTML(nextP.name)}</b></span>`
+              : ''
+          }
+        </div>
+      `
+      : '';
+
   return `
     <div class="turn-bar">
+      ${flow}
       <div class="turn-direction ${state.direction === -1 ? 'ccw' : ''} ${reversed ? 'flip' : ''}">
         ${ICON.rotate}
         <span>
@@ -4779,10 +6030,59 @@ function renderDice() {
 }
 
 
+let ambientKey = null;
+let ambientSince = 0;
+
+// Capa ambiental del evento activo. Se reconstruye en cada render, así que
+// las animaciones continúan con un retraso negativo para no reiniciarse.
+function ambientHTML() {
+  const ev = state.event;
+
+  if (!ev) {
+    ambientKey = null;
+    return '';
+  }
+
+  const key = `${ev.kind}:${ev.color ?? ''}`;
+
+  if (key !== ambientKey) {
+    ambientKey = key;
+    ambientSince = Date.now();
+  }
+
+  const elapsed = Date.now() - ambientSince;
+
+  const rnd = (i, k) => {
+    const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
+
+  const particles = Array.from({ length: 18 }, (_, i) => `
+    <i style="
+      --x:${(rnd(i, 1) * 100).toFixed(1)}%;
+      --y:${(rnd(i, 2) * 100).toFixed(1)}%;
+      --s:${(.5 + rnd(i, 3)).toFixed(2)};
+      --d:${(rnd(i, 4) * 4).toFixed(2)}s;
+      --t:${(2.5 + rnd(i, 5) * 4).toFixed(2)}s;
+      --h:${Math.floor(rnd(i, 6) * 360)};
+      animation-delay:calc(var(--d) - ${elapsed}ms)
+    "></i>
+  `).join('');
+
+  return `
+    <div
+      class="board-ambient ev-${ev.kind}"
+      style="--elapsed:${elapsed}ms; --ban:${COLORS[ev.color] || '#F45B69'}"
+      aria-hidden="true"
+    >${particles}</div>
+  `;
+}
+
 function drawPileHTML() {
   const ready =
     state.phase === 'play' &&
     state.turn === state.me &&
+    Date.now() >= clientLockUntil &&
     !state.drew;
 
   return `
@@ -4801,7 +6101,7 @@ function drawPileHTML() {
 
 function renderBoard(previous) {
   const cells = Array.from(
-    { length: 36 },
+    { length: state.size || 36 },
     (_, index) => {
       const point = pointAt(index);
 
@@ -4816,13 +6116,15 @@ function renderBoard(previous) {
             track-cell
             ${safe ? 'safe' : ''}
             ${index === 0 ? 'start' : ''}
-            ${index === 35 ? 'finish' : ''}
+            ${index === (state.size || 36) - 1 ? 'finish' : ''}
+            ${ev && state.usedCells?.includes(index) ? 'used' : ''}
             ${ev ? 'event-cell' : ''}
           "
           data-position="${index}"
           ${ev ? `title="${CELL_STYLE[ev].name}: ${CELL_STYLE[ev].description}"` : ''}
           style="
             ${ev ? `--ce:${CELL_STYLE[ev].color};` : ''}
+            width:${Math.min(7.1, 2 * Math.PI * 42 / (state.size || 36) * .82).toFixed(2)}%;
             left:${point.x}%;
             top:${point.y}%;
           "
@@ -4832,7 +6134,7 @@ function renderBoard(previous) {
               ? cellIcon(ev)
               : index === 0
               ? 'GO'
-              : index === 35
+              : index === (state.size || 36) - 1
                 ? 'FIN'
                 : safe
                   ? '✦'
@@ -4849,7 +6151,9 @@ function renderBoard(previous) {
     )
     .join('');
 
-  const top = state.top;
+  const top =
+    Date.now() < centerUntil && centerHeld ? centerHeld : state.top;
+
   const meta = cardMeta(top);
 
   const changed =
@@ -4880,6 +6184,7 @@ function renderBoard(previous) {
   return `
     <div class="board-wrap">
       <div class="board" id="board">
+        ${ambientHTML()}
 
         ${cells}
         ${tokens}
@@ -5000,9 +6305,12 @@ function render(previous = null) {
   const me = state.me;
   const player = state.players[me];
 
+  const locked = Date.now() < clientLockUntil;
+
   const myTurn =
     state.phase === 'play' &&
-    state.turn === me;
+    state.turn === me &&
+    !locked;
 
   const hand = state.hand || [];
 
@@ -5025,7 +6333,9 @@ function render(previous = null) {
   const message =
     state.phase === 'end'
       ? `${state.players[state.winner]?.name} ganó.`
-      : myTurn
+      : locked
+        ? 'La partida está por empezar…'
+        : myTurn
         ? (
             state.hand.length === 0
               ? 'Mano vacía: debes robar una carta.'
@@ -5136,6 +6446,12 @@ function render(previous = null) {
                   <p style="color:var(--yellow)">
                     ${state.eventTurns} turnos restantes
                   </p>
+
+                  ${
+                    event.long
+                      ? '<p style="color:var(--teal)">Lo activó la ruleta: dura el doble.</p>'
+                      : ''
+                  }
                 `
                 : `
                   <strong>Sin evento</strong>
@@ -5220,7 +6536,7 @@ function render(previous = null) {
           <h3>TU MANO</h3>
 
           <small>
-            ${hand.length} CARTAS · ARRASTRA PARA ORDENAR
+            ${hand.length}${state.handLimit ? '/' + state.handLimit : ''} CARTAS · ARRASTRA PARA ORDENAR
           </small>
 
           <div class="hand-tools">
@@ -5234,6 +6550,8 @@ function render(previous = null) {
         <div class="hand">
           ${orderedHand().map(cardHTML).join('')}
         </div>
+
+        ${comboHintsHTML(myTurn)}
 
         <div class="card-detail" id="cardDetail">
 
@@ -5289,6 +6607,9 @@ function render(previous = null) {
   animateTokens(previous);
   flip('chips', document, '.player-chip');
   markBannedCards();
+  layoutFan();
+  animateLostCards(previous);
+  snapshotHand();
 
   document.querySelectorAll('[data-card]').forEach(button => {
     const id = Number(button.dataset.card);
@@ -5342,6 +6663,14 @@ function render(previous = null) {
     };
   });
 
+  document.querySelectorAll('[data-hint]').forEach(button => {
+    button.onclick = () => {
+      selectedCards = button.dataset.hint.split(',').map(Number);
+      playSound('select');
+      render(state);
+    };
+  });
+
   $('#moveLeft').onclick = () => moveSelectedCard(-1);
   $('#moveRight').onclick = () => moveSelectedCard(1);
   $('#sortColor').onclick = () => sortHand('color');
@@ -5371,7 +6700,201 @@ function render(previous = null) {
 
 /* MOVIMIENTO CASILLA POR CASILLA */
 
+// Línea de tiempo del turno: cada carta mueve la ficha paso a paso y,
+// al terminar, se aplican capturas y casillas de evento una por una.
+function buildTimeline(a) {
+  const moves = {};
+
+  const add = (player, t0, t1, from, to) => {
+    if (from === to) return;
+    (moves[player] = moves[player] || []).push({ t0, t1, from, to });
+  };
+
+  let t = 0;
+
+  (a.steps || []).forEach(step => {
+    const move = STEP_PER * Math.abs(step.amount);
+    add(a.player, t + 300, t + 300 + move, step.from, step.to);
+    t += STEP_BASE + move;
+  });
+
+  let cursor = a.moveMs || 0;
+
+  (a.chain || []).forEach(ev => {
+    const lead =
+      ev.kind === 'cell' ? 1000 : ev.kind === 'capture' ? 500 : ev.kind === 'retreat' ? 300 : 0;
+
+    (ev.moves || []).forEach(m => {
+      const dur = Math.min(MOVE_CAP, MOVE_PER * Math.abs(m.to - m.from));
+      add(m.player, cursor + lead, cursor + lead + dur, m.from, m.to);
+    });
+
+    cursor += ev.ms || 0;
+  });
+
+  return { moves, total: Math.max(cursor, 1) };
+}
+
+function runTimeline(previous, a) {
+  const size = state.size || 36;
+  const { moves, total } = buildTimeline(a);
+
+  Object.entries(moves).forEach(([player, list]) => {
+    const element = document.getElementById(`token-${player}`);
+    if (!element) return;
+
+    list.sort((x, y) => x.t0 - y.t0);
+
+    const points = [
+      {
+        t: 0,
+        progress: previous.players[player]?.progress ?? list[0].from
+      }
+    ];
+
+    list.forEach(m => {
+      if (m.t0 > points[points.length - 1].t) {
+        points.push({ t: m.t0, progress: m.from });
+      }
+
+      const dist = Math.abs(m.to - m.from);
+      const dir = Math.sign(m.to - m.from);
+
+      for (let i = 1; i <= dist; i++) {
+        points.push({
+          t: m.t0 + (m.t1 - m.t0) * i / dist,
+          progress: m.from + dir * i
+        });
+      }
+    });
+
+    points.push({ t: total, progress: state.players[player].progress });
+
+    let lastOffset = 0;
+
+    // Cada casilla es un saltito: sube a la mitad del camino y cae en la siguiente.
+    const base = 'translate(-50%, -78%)';
+    const lifted = 'translate(-50%, -78%) translateY(-14px)';
+
+    const frames = [];
+    let last = 0;
+
+    const push = (t, x, y, hop) => {
+      last = Math.max(last, Math.min(.9999, t / total));
+      frames.push({
+        left: `${x}%`,
+        top: `${y}%`,
+        transform: hop ? lifted : base,
+        offset: last,
+        easing: 'ease-in-out'
+      });
+    };
+
+    for (let i = 0; i < points.length - 1; i++) {
+      const p0 = points[i];
+      const p1 = points[i + 1];
+      const a0 = pointAt(p0.progress % size, size);
+      const a1 = pointAt(p1.progress % size, size);
+
+      push(p0.t, a0.x, a0.y, false);
+
+      if (p1.progress !== p0.progress) {
+        const slot = p1.t - p0.t;
+        push(p0.t + slot * .5, (a0.x + a1.x) / 2, (a0.y + a1.y) / 2, true);
+        push(p0.t + slot * .88, a1.x, a1.y, false);
+      }
+    }
+
+    const end = pointAt(points[points.length - 1].progress % size, size);
+
+    frames.push({
+      left: `${end.x}%`,
+      top: `${end.y}%`,
+      transform: base,
+      offset: 1
+    });
+
+    element.animate(frames, { duration: total, easing: 'linear' });
+  });
+}
+
+// Cada carta jugada vuela al centro mientras la ficha avanza y vuelve al mazo.
+function runStepCards(a) {
+  const source =
+    a.player === state.me
+      ? document.querySelector('.hand')
+      : chipOf(a.player);
+
+  const board = document.getElementById('board');
+  const pile = document.getElementById('drawPile') || board;
+
+  if (!source || !board) return;
+
+  const s = source.getBoundingClientRect();
+  const b = board.getBoundingClientRect();
+  const p = pile.getBoundingClientRect();
+
+  let t = 0;
+
+  (a.steps || []).forEach(step => {
+    const dur = STEP_BASE + STEP_PER * Math.abs(step.amount);
+    const start = t;
+    t += dur;
+
+    const element = document.createElement('div');
+    element.className = step.card ? 'step-card' : 'step-card label';
+
+    if (step.card) {
+      element.style.setProperty('--card', COLORS[step.card.color] || '#333');
+      element.innerHTML = `<b>${cardMeta(step.card).symbol}</b>`;
+    } else {
+      element.innerHTML = `<b>${escapeHTML(step.label === 'bonus' ? '+' + step.amount : step.label)}</b>`;
+    }
+
+    document.body.append(element);
+
+    const at = rect => ({
+      x: rect.left + rect.width / 2 - 26,
+      y: rect.top + rect.height / 2 - 36
+    });
+
+    const from = at(s);
+    const mid = at(b);
+    const to = at(p);
+
+    element.animate(
+      [
+        { transform: `translate(${from.x}px, ${from.y}px) scale(.6)`, opacity: 0 },
+        { transform: `translate(${mid.x}px, ${mid.y}px) scale(1.1)`, opacity: 1, offset: 300 / dur },
+        { transform: `translate(${mid.x}px, ${mid.y}px) scale(1.1)`, opacity: 1, offset: (dur - 350) / dur },
+        { transform: `translate(${to.x}px, ${to.y}px) scale(.5)`, opacity: 0 }
+      ],
+      { duration: dur, delay: start, easing: 'ease-in-out', fill: 'both' }
+    ).onfinish = () => element.remove();
+  });
+}
+
 function animateTokens(previous) {
+  if (!previous?.players) return;
+
+  const a = state.lastAction;
+
+  const isNew =
+    previous !== state &&
+    a &&
+    a.seq !== previous.lastAction?.seq &&
+    (a.steps?.length || a.chain?.length);
+
+  if (isNew) {
+    runTimeline(previous, a);
+    runStepCards(a);
+    return;
+  }
+
+  animateTokensDiff(previous);
+}
+
+function animateTokensDiff(previous) {
   if (!previous?.players) return;
 
   state.players.forEach((player, index) => {
@@ -5508,6 +7031,30 @@ function getCardInstructions(card) {
     ];
   }
 
+  if (card.value === 'X') {
+    return [
+      'Intercambias una carta al azar con el siguiente jugador.',
+      'Si alguno no tiene cartas, no pasa nada.',
+      'Avanza dos casillas y pasa el turno.'
+    ];
+  }
+
+  if (card.value === 'F') {
+    return [
+      'La próxima jugada con números del siguiente avanza 2 menos.',
+      'Nunca baja de 1 casilla.',
+      'Avanza dos casillas y pasa el turno.'
+    ];
+  }
+
+  if (card.value === 'K') {
+    return [
+      'Avanza 3 casillas y robas una carta.',
+      'No roba si tu mano está llena.',
+      'Pasa el turno.'
+    ];
+  }
+
   if (card.value === 'R') {
     return [
       'Invierte el sentido de los turnos.',
@@ -5560,6 +7107,7 @@ function renderActionGuide(card) {
 
 function selectCard(id) {
   if (justDragged) return;
+  if (Date.now() < clientLockUntil) return;
 
   if (
     state.turn !== state.me ||
@@ -5784,9 +7332,33 @@ function openRules() {
       <p>
         <b>6. Capturas:</b>
         si terminas tu movimiento en la posición de un
-        rival, este retrocede seis casillas. Si tiene
-        escudo, evita la captura. Las casillas seguras
-        protegen a todos los jugadores.
+        rival, este vuelve al inicio de su vuelta (el anfitrión
+        puede cambiarlo a retroceder 6 casillas). Si tiene
+        escudo o Fortaleza, evita la captura. Las casillas
+        seguras protegen a todos los jugadores. Ningún retroceso
+        te saca de la vuelta en la que estás.
+      </p>
+
+      <p>
+        <b>Movimiento:</b> cada carta que juegas mueve tu
+        ficha por separado y luego vuelve al mazo. Las capturas
+        y las casillas de evento se activan cuando la ficha
+        termina de llegar, también tras un poder o un retroceso.
+        Una casilla de evento ya usada no se activa otra vez para
+        ti hasta que completes la vuelta.
+      </p>
+
+      <p>
+        <b>Cartas nuevas:</b> Trueque (cambias una carta con el
+        siguiente), Freno (su próxima jugada avanza 2 menos) y
+        Ahorro (avanza 3 y robas una).
+      </p>
+
+      <p>
+        <b>Límite de mano:</b> el anfitrión puede fijar cuántas
+        cartas se pueden tener; al llegar al límite no robas más.
+        También elige las vueltas (1 a 20) y las casillas del
+        tablero (18 a 72).
       </p>
 
       <p>
@@ -5794,6 +7366,21 @@ function openRules() {
         al terminar los dados, una tragaperras reparte un
         poder al azar a cada jugador. Se gastan al usarlos y
         solo tú ves los que ganas.
+      </p>
+
+      <p>
+        <b>Partida personalizada:</b> el anfitrión elige las
+        vueltas (1 a 10), si hay puntaje y la frecuencia de cada
+        carta especial: prohibida, rara, normal, frecuente o muy
+        frecuente.
+      </p>
+
+      <p>
+        <b>Puntaje:</b> suman el avance (hasta 40), 3 por combo,
+        1 por carta jugada y 2 por especial. Bonus: +20 por llegar
+        primero y +10 por más combos, más cartas y más especiales.
+        Gana quien más puntos junta, no necesariamente quien llega
+        primero. Al final se muestra el podio.
       </p>
 
       <p>
@@ -5877,8 +7464,13 @@ function openRules() {
       <p>
         <b>Poderes:</b> Impulso (+3), Escudo, Atajo (hasta quien
         va delante, máx. 10), Fortuna (roba 2 y +1),
-        Retroceso (tu rival más adelantado retrocede 6) y
-        Cambio de evento.
+        Retroceso (tu rival más adelantado retrocede 6),
+        Cambio de evento, Cosecha (robas 2 cartas al inicio de
+        tus próximos 5 turnos), Turbo (+2 casillas en tus
+        próximas 3 jugadas con números) y Fortaleza (4 turnos
+        sin capturas ni retrocesos). Los eventos que salen de
+        la ruleta duran el doble, y el tablero cambia de
+        ambiente mientras un evento está activo.
       </p>
 
       <p>
@@ -5960,57 +7552,103 @@ function openRules() {
 function showWinner() {
   if ($('.winner')) return;
 
-  const winner =
-    state.players[state.winner];
+  const results = state.results || [];
+  const scoring = state.settings?.scoring;
+  const medals = ['🥇', '🥈', '🥉'];
 
-  const overlay =
-    document.createElement('div');
+  const bonusLabels = {
+    first: 'Llegó primero',
+    combos: 'Más combos',
+    cards: 'Más cartas jugadas',
+    specials: 'Más especiales'
+  };
 
-  overlay.className = 'winner';
+  const column = (row, place) => {
+    if (!row) return '<div class="pod-col empty"></div>';
+
+    return `
+      <div class="pod-col place-${place}" style="--pc:${PLAYER_COLORS[row.color]?.hex || '#FFD166'}; --pd:${place === 1 ? 2.4 : place === 2 ? 1.5 : .6}s">
+        ${place === 1 ? '<div class="pod-crown">♛</div>' : ''}
+        <div class="pod-who">
+          ${statueSVG(STATUES[row.statue] || STATUES[0], 'statue-icon', row.color)}
+          <strong>${escapeHTML(row.name)}</strong>
+          <span>${row.total} ${scoring ? 'pts' : 'casillas'}</span>
+        </div>
+        <div class="pod-block"><b>${place}</b></div>
+      </div>
+    `;
+  };
+
+  const details = results.map((row, i) => {
+    const chips = Object.entries(row.bonus || {})
+      .filter(([, value]) => value > 0)
+      .map(([key, value]) =>
+        `<span class="bonus-chip">${bonusLabels[key]} +${value}</span>`
+      ).join('');
+
+    return `
+      <div class="score-row">
+        <div class="score-head">
+          <b>${medals[i] || i + 1 + '.'} ${escapeHTML(row.name)}</b>
+          <b>${row.total}</b>
+        </div>
+
+        ${
+          scoring
+            ? `
+              <div class="score-stats">
+                Avance ${row.base.progress} ·
+                ${row.stats.combos} combos (${row.base.combos}) ·
+                ${row.stats.cards} cartas (${row.base.cards}) ·
+                ${row.stats.specials} especiales (${row.base.specials})
+              </div>
+              <div class="score-bonus">${chips}</div>
+            `
+            : `<div class="score-stats">Avance ${row.progress} casillas</div>`
+        }
+      </div>
+    `;
+  }).join('');
+
+  const overlay = document.createElement('div');
+  overlay.className = 'winner podium-screen';
 
   overlay.innerHTML = `
-    <div class="winner-box">
+    <div class="podium-box">
+      <div class="eyebrow">FIN DE LA PARTIDA</div>
 
-      <div class="winner-mark">✦</div>
+      <h2>${escapeHTML(results[0]?.name || state.players[state.winner]?.name || '')}<br>GANA</h2>
 
-      <div class="eyebrow">
-        FIN DE LA PARTIDA
-      </div>
-
-      <h2>
-        ${escapeHTML(winner.name)}<br>
-        GANA
-      </h2>
-
-      <p>
-        Completó las ${state.laps}
-        ${state.laps === 1 ? 'vuelta' : 'vueltas'}
-        y llegó primero a la meta.
+      <p class="podium-sub">
+        ${
+          scoring
+            ? 'Ranking por puntaje: avance, combos, cartas, especiales y bonus.'
+            : 'Ranking por avance en el tablero.'
+        }
       </p>
 
-      ${
-        state.host
-          ? `
-            <button class="btn primary" id="again">
-              Jugar otra vez
-            </button>
-          `
-          : `
-            <p>
-              Esperando al anfitrión…
-            </p>
-          `
-      }
+      <div class="podium">
+        ${column(results[1], 2)}
+        ${column(results[0], 1)}
+        ${column(results[2], 3)}
+      </div>
 
+      <div class="score-list">${details}</div>
+
+      <div class="podium-actions">
+        ${
+          state.host
+            ? '<button class="btn primary" id="again">Jugar otra vez</button>'
+            : '<p class="small">Esperando al anfitrión…</p>'
+        }
+        <button class="btn quiet" id="winnerLeave">Volver al menú</button>
+      </div>
     </div>
   `;
 
   document.body.append(overlay);
 
-  overlay.querySelector('.winner-box').insertAdjacentHTML(
-    'beforeend',
-    '<button class="btn quiet" id="winnerLeave" style="margin-top:10px">Volver al menú</button>'
-  );
+  playSound('win');
 
   $('#winnerLeave').onclick = () => {
     overlay.remove();
